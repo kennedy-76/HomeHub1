@@ -1,5 +1,6 @@
-{% extends "base.html" %} {% block title %}Account Settings - HomeHub{% endblock
-%} {% block content %}
+{% extends "base.html" %} 
+{% block title %}Account Settings - HomeHub{% endblock %} 
+{% block content %}
 
 <style>
   :root {
@@ -350,6 +351,53 @@
     color: white;
   }
 
+  /* Flash Messages */
+  .flash-messages {
+    margin-bottom: 2rem;
+  }
+
+  .flash-message {
+    padding: 1rem 1.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+  }
+
+  .flash-message.success {
+    background: rgba(6, 255, 165, 0.1);
+    color: var(--success);
+    border-left: 4px solid var(--success);
+  }
+
+  .flash-message.error {
+    background: rgba(247, 37, 133, 0.1);
+    color: var(--danger);
+    border-left: 4px solid var(--danger);
+  }
+
+  .flash-message.info {
+    background: rgba(0, 180, 216, 0.1);
+    color: var(--info);
+    border-left: 4px solid var(--info);
+  }
+
+  .flash-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: var(--transition);
+  }
+
+  .flash-close:hover {
+    opacity: 1;
+  }
+
   /* Responsive */
   @media (max-width: 768px) {
     .settings-container {
@@ -382,18 +430,35 @@
     <div class="header-content">
       <h1 class="header-title">Account Settings</h1>
       <div class="header-actions">
-        <a href="{{ url_for('service_provider.settings') }}" class="back-btn">
-          <i class="fas fa-arrow-left"></i> Back to Settings
+        <a href="{{ url_for('service_provider.dashboard') }}" class="back-btn">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
         </a>
       </div>
     </div>
   </div>
 
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for category, message in messages %}
+        <div class="flash-message {{ category }}">
+          <i class="fas fa-{% if category == 'error' %}exclamation-circle{% elif category == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+          <span>{{ message }}</span>
+          <button class="flash-close" onclick="this.parentElement.style.display='none'">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
+
   <!-- Profile Card -->
   <div class="profile-card">
     <div class="profile-avatar-container">
       <img
-        src="https://randomuser.me/api/portraits/men/32.jpg"
+        src="{{ url_for('static', filename=current_user.profile_image) if current_user.profile_image else url_for('static', filename='images/default-avatar.png') }}"
         alt="Profile Picture"
         class="profile-avatar"
         id="profileAvatar"
@@ -404,26 +469,27 @@
       <input
         type="file"
         id="avatarUpload"
+        name="profile_image"
         accept="image/*"
         style="display: none"
       />
     </div>
 
     <div class="profile-info">
-      <h2 class="profile-name">John Doe</h2>
-      <p class="profile-email">john.doe@example.com</p>
+      <h2 class="profile-name">{{ current_user.name }}</h2>
+      <p class="profile-email">{{ current_user.email }}</p>
 
       <div class="profile-stats">
         <div class="profile-stat">
-          <div class="stat-value">24</div>
+          <div class="stat-value">{{ completed_jobs_count or 0 }}</div>
           <div class="stat-label">Jobs</div>
         </div>
         <div class="profile-stat">
-          <div class="stat-value">4.7</div>
+          <div class="stat-value">{{ average_rating|round(1) or 0 }}/5</div>
           <div class="stat-label">Rating</div>
         </div>
         <div class="profile-stat">
-          <div class="stat-value">98%</div>
+          <div class="stat-value">{{ response_rate or 0 }}%</div>
           <div class="stat-label">Response</div>
         </div>
       </div>
@@ -437,16 +503,18 @@
       Personal Information
     </h3>
 
-    <form id="accountForm">
+    <form id="accountForm" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
       <div class="form-row">
         <div class="form-group">
           <label for="firstName">First Name</label>
           <input
             type="text"
             id="firstName"
-            name="firstName"
+            name="first_name"
             class="form-control"
-            value="John"
+            value="{{ current_user.first_name or '' }}"
             required
           />
         </div>
@@ -456,9 +524,9 @@
           <input
             type="text"
             id="lastName"
-            name="lastName"
+            name="last_name"
             class="form-control"
-            value="Doe"
+            value="{{ current_user.last_name or '' }}"
             required
           />
         </div>
@@ -472,7 +540,7 @@
             id="email"
             name="email"
             class="form-control"
-            value="john.doe@example.com"
+            value="{{ current_user.email or '' }}"
             required
           />
         </div>
@@ -484,7 +552,7 @@
             id="phone"
             name="phone"
             class="form-control"
-            value="+254 712 345 678"
+            value="{{ current_user.phone or '' }}"
           />
         </div>
       </div>
@@ -495,9 +563,9 @@
           <input
             type="text"
             id="serviceType"
-            name="serviceType"
+            name="service_type"
             class="form-control"
-            value="Plumbing & Electrical"
+            value="{{ current_user.service_type or '' }}"
           />
         </div>
 
@@ -508,27 +576,27 @@
             id="location"
             name="location"
             class="form-control"
-            value="Nairobi, Kenya"
+            value="{{ current_user.location or '' }}"
           />
         </div>
       </div>
 
       <div class="form-group">
         <label for="bio">Professional Bio</label>
-        <textarea id="bio" name="bio" class="form-control" rows="4">
-Experienced plumber and electrician with over 10 years in the industry. Specializing in residential and commercial plumbing and electrical systems.</textarea
-        >
+        <textarea id="bio" name="bio" class="form-control" rows="4">{{ current_user.bio or '' }}</textarea>
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn btn-outline">Cancel</button>
+        <a href="{{ url_for('service_provider.dashboard') }}" class="btn btn-outline">Cancel</a>
         <button type="submit" class="btn btn-primary">Save Changes</button>
       </div>
     </form>
   </div>
 </div>
 
-{% endblock %} {% block extra_js %}
+{% endblock %} 
+
+{% block scripts %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Notification Toast Function
@@ -568,11 +636,22 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
     avatarUpload.addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (file) {
+        // Check file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("File size must be less than 5MB", "danger");
+          return;
+        }
+
+        // Check file type
+        if (!file.type.match('image.*')) {
+          showToast("Please select an image file", "danger");
+          return;
+        }
+
         const reader = new FileReader();
 
         reader.onload = function (event) {
           profileAvatar.src = event.target.result;
-          showToast("Profile picture updated successfully", "success");
         };
 
         reader.readAsDataURL(file);
@@ -588,16 +667,47 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
       // Show loading state
       const submitButton = this.querySelector('button[type="submit"]');
       const originalText = submitButton.innerHTML;
-      submitButton.innerHTML =
-        '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
       submitButton.disabled = true;
 
-      // Simulate API call
-      setTimeout(() => {
+      // Create FormData for file upload
+      const formData = new FormData(this);
+      
+      // Send data to server
+      fetch("{{ url_for('service_provider.update_profile') }}", {
+        method: "POST",
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
         submitButton.innerHTML = originalText;
         submitButton.disabled = false;
-        showToast("Account information updated successfully!", "success");
-      }, 1500);
+
+        if (data.success) {
+          showToast("Account information updated successfully!", "success");
+          // Update profile name if changed
+          if (data.name) {
+            document.querySelector('.profile-name').textContent = data.name;
+          }
+          // Update profile email if changed
+          if (data.email) {
+            document.querySelector('.profile-email').textContent = data.email;
+          }
+        } else {
+          showToast(data.message || "Failed to update profile", "danger");
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+        showToast("Network error. Please try again.", "danger");
+      });
     });
   });
 </script>

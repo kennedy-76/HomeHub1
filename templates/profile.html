@@ -13,6 +13,7 @@
     --success: #06ffa5;
     --info: #00b4d8;
     --warning: #ffbe0b;
+    --danger: #e63946;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     --transition: all 0.3s ease;
     --border-radius: 15px;
@@ -519,6 +520,50 @@
     width: 100%;
   }
 
+  /* Notification Toast */
+  .notification-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 9999;
+    max-width: 400px;
+  }
+
+  .notification-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .notification-success {
+    border-left: 5px solid var(--success);
+  }
+
+  .notification-danger {
+    border-left: 5px solid var(--danger);
+  }
+
+  .notification-toast i {
+    font-size: 1.2rem;
+  }
+
+  .notification-success i {
+    color: var(--success);
+  }
+
+  .notification-danger i {
+    color: var(--danger);
+  }
+
   /* Responsive */
   @media (max-width: 992px) {
     .header-content {
@@ -577,7 +622,9 @@
       <div class="header-actions">
         <div class="notification-icon">
           <i class="fas fa-bell"></i>
-          <span class="notification-badge">3</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="notification-badge">{{ unread_notifications_count }}</span>
+          {% endif %}
         </div>
         <div class="user-profile">
           <img
@@ -659,9 +706,9 @@
       </h3>
     </div>
 
-    <form id="profileForm" method="POST" action="{{ url_for('tenant.profile') }}" enctype="multipart/form-data">
-      <!-- CSRF Token with ID -->
-      <input type="hidden" name="csrf_token" id="profile_csrf_token" value="{{ csrf_token }}">
+    <form id="profileForm" method="POST" action="{{ url_for('auth.update_profile') }}" enctype="multipart/form-data">
+      <!-- CSRF Token -->
+      <input type="hidden" name="csrf_token" id="profile_csrf_token" value="{{ csrf_token() }}">
       
       <div class="form-row">
         <div class="form-group">
@@ -697,7 +744,7 @@
           <input
             type="tel"
             id="phone"
-            name="phone"
+            name="phone_number"
             class="form-control"
             value="{{ current_user.phone_number or '' }}"
             placeholder="Enter your phone number"
@@ -735,15 +782,15 @@
         <a
           href="{% if current_user.role == 'tenant' %}
             {{ url_for('tenant.dashboard') }}
-        {% elif current_user.role == 'service' %}
+          {% elif current_user.role == 'service' %}
             {{ url_for('service_provider.dashboard') }}
-        {% elif current_user.role == 'landlord' %}
+          {% elif current_user.role == 'landlord' %}
             {{ url_for('landlord.dashboard') }}
-        {% elif current_user.role == 'admin' %}
+          {% elif current_user.role == 'admin' %}
             {{ url_for('admin.dashboard') }}
-        {% else %}
+          {% else %}
             {{ url_for('main.index') }}
-        {% endif %}"
+          {% endif %}"
           class="btn btn-outline"
         >
           <i class="fas fa-arrow-left"></i> Back to Dashboard
@@ -770,8 +817,8 @@
       For your security, please choose a strong password with at least 8 characters, including uppercase, lowercase, numbers, and special characters.
     </div>
     
-    <form id="passwordForm" method="POST" action="{{ url_for('change_password') }}">
-      <!-- CSRF Token with ID -->
+    <form id="passwordForm" method="POST" action="{{ url_for('auth.change_password') }}">
+      <!-- CSRF Token -->
       <input type="hidden" name="csrf_token" id="password_csrf_token" value="{{ csrf_token() }}">
       
       <div class="form-row">
@@ -826,7 +873,7 @@
 {% block scripts %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // Scope CSRF Token Retrieval - Get token from specific form
+    // CSRF Token Retrieval
     function getCsrfToken(formId) {
       const form = document.getElementById(formId);
       if (form) {
@@ -859,9 +906,17 @@
       // Add to DOM
       document.body.appendChild(toast);
 
+      // Trigger animation
+      setTimeout(() => {
+        toast.classList.add("show");
+      }, 10);
+
       // Auto remove after animation completes
       setTimeout(() => {
-        toast.remove();
+        toast.classList.remove("show");
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
       }, 3000);
     }
 
@@ -894,7 +949,7 @@
       }
       
       // Validate phone format
-      const phoneInput = form.querySelector('#phone');
+      const phoneInput = form.querySelector('#phone_number');
       if (phoneInput && phoneInput.value) {
         const phoneRegex = /^[\d\s\-\+\(\)]+$/;
         if (!phoneRegex.test(phoneInput.value)) {
@@ -959,7 +1014,7 @@
     avatarUpload.addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (file) {
-        // Enhanced client-side validation
+        // Client-side validation
         // Check file type
         if (!file.type.match('image.*')) {
           showToast("Please select an image file (JPEG, PNG, GIF, etc.)", "danger");
@@ -992,7 +1047,7 @@
           formData.append('profile_picture', file);
           
           // Send the image to the server with CSRF token in header
-          fetch('{{ url_for("upload_profile_picture") }}', {
+          fetch('{{ url_for("auth.upload_profile_picture") }}', {
             method: 'POST',
             headers: {
               'X-CSRFToken': getCsrfToken('profileForm')
@@ -1011,7 +1066,7 @@
               // Update the profile picture in the header as well
               document.querySelector('.user-avatar').src = event.target.result;
               
-              // If the server returned the new filename, update the image source
+              // If the server returned a new filename, update the image source
               if (data.filename) {
                 // Update the image source to point to the newly uploaded file
                 const newImageUrl = "{{ url_for('static', filename='') }}" + data.filename;

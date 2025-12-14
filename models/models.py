@@ -22,6 +22,10 @@ class User(db.Model, UserMixin):
     is_verified = db.Column(db.Boolean, default=False)
     verification_code = db.Column(db.String(6), nullable=True)
 
+    available = db.Column(db.Boolean, default=False, nullable=False)
+
+
+
     first_name = db.Column(db.String(100))
     last_name = db.Column(db.String(100))
     #profile_picture = db.Column(db.String(255))
@@ -60,6 +64,7 @@ class User(db.Model, UserMixin):
         lazy=True,
         cascade="all, delete-orphan"
     )
+
 
     # Support tickets
     support_tickets = db.relationship('SupportTicket', back_populates='user', lazy=True)
@@ -315,6 +320,8 @@ class ServiceProvider(db.Model):
     location = db.Column(db.String(255), default="Not specified")
     available = db.Column(db.Boolean, default=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    working_hours = db.Column(db.String(150))
 
 
 class Payment(db.Model):
@@ -348,9 +355,24 @@ class MaintenanceRequest(db.Model):
 
 class Notification(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'))
-    message = db.Column(db.Text, nullable=False)
-    date = db.Column(db.DateTime, default=db.func.current_timestamp())
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    service_provider_id = db.Column(db.Integer, db.ForeignKey('service_provider.id'), nullable=True)
+    house_id = db.Column(db.Integer, db.ForeignKey('house.id'), nullable=True)  # link to house
+    title = db.Column(db.String(255))
+    message = db.Column(db.Text)
+    read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    read_at = db.Column(db.DateTime, nullable=True)
+
+    # Relationships
+    user = db.relationship('User', back_populates='notifications', foreign_keys=[user_id])
+    house = db.relationship('House')  # new relationship
+
+
+
+
+
+
 
 
 class Event(db.Model):
@@ -401,3 +423,51 @@ class SupportTicket(db.Model):
 
     # Relationship
     user = db.relationship('User', back_populates='support_tickets')
+
+
+class TourRequest(db.Model):
+    __tablename__ = "tour_request"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # Correct foreign key to House table
+    property_id = db.Column(db.Integer, db.ForeignKey('house.id'), nullable=False)
+
+    visitor_name = db.Column(db.String(100), nullable=False)
+    visitor_phone = db.Column(db.String(20), nullable=False)
+    visitor_email = db.Column(db.String(100), nullable=False)
+
+    preferred_date = db.Column(db.Date, nullable=False)
+    preferred_time = db.Column(db.String(20), nullable=False)
+
+    message = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationship to House model
+    house = db.relationship("House", backref="tour_requests")
+
+
+class SavedProperty(db.Model):
+    __tablename__ = "saved_property"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    house_id = db.Column(
+        db.Integer,
+        db.ForeignKey("house.id"),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    user = db.relationship("User", backref="saved_properties")
+    house = db.relationship("House", backref="saved_by_users")

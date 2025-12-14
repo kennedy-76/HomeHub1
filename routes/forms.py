@@ -39,3 +39,17 @@ class BookingForm(FlaskForm):
     agree_terms = BooleanField("I agree to the Terms and Conditions", validators=[DataRequired()])
 
     submit = SubmitField("Submit Booking Request")
+
+
+class ProfileForm(FlaskForm):
+    name = StringField("Full Name", validators=[DataRequired()])
+    phone = StringField("Phone", validators=[DataRequired()])
+    service = StringField("Service", validators=[DataRequired()])
+    description = TextAreaField("Description")
+    service_type = StringField("Service Type")
+    location = StringField("Location")
+    available = BooleanField("Available")
+    working_hours = StringField("Working Hours")
+    service = StringField('Service')
+
+    submit = SubmitField("Save Changes")

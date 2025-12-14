@@ -1,1214 +1,642 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="HomeHub Property Management" />
-    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="description" content="HomeHub - Property Management Platform">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
     <title>{% block title %}HomeHub{% endblock %}</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles.css') }}"
-    />
-    <link
-      rel="icon"
-      href="{{ url_for('static', filename='images/favicon.ico') }}"
-      type="image/x-icon"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    />
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    
+    <!-- Inline CSS -->
     <style>
-      :root {
-        --primary-color: #3d8b40;
-        --secondary-color: #4a90e2;
-        --accent-color: #f28c38;
-        --dark-color: #1a1a1a;
-        --light-color: #f5f5f5;
-        --white-color: #ffffff;
-        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
-        --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
-        --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1);
-        --transition: all 0.3s ease;
-        --border-radius: 8px;
-      }
-
-      body {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background-color: var(--light-color);
-      }
-
-      main {
-        flex: 1 0 auto;
-        padding: 70px 1rem 20px;
-        transition: margin-left 0.3s ease;
-        width: 100%;
-      }
-
-      footer {
-        flex-shrink: 0;
-        width: 100%;
-        background-color: #2c3e50;
-        color: #fff;
-      }
-
-      .footer-content {
-        padding: 2rem 1rem;
-      }
-
-      .footer-section h5 {
-        font-size: 1.25rem;
-        font-weight: bold;
-        margin-bottom: 1rem;
-      }
-
-      .footer-section p {
-        color: #d3d3d3;
-      }
-
-      .footer-section ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-      }
-
-      .footer-section ul li a {
-        color: #d3d3d3;
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
-
-      .footer-section ul li a:hover {
-        color: #f1c40f;
-      }
-
-      .footer-hr {
-        border-color: #4a4a4a;
-        margin: 1.5rem 0;
-      }
-
-      .footer-social a {
-        margin-right: 1rem;
-        color: #fff;
-        font-size: 1.5rem;
-        transition: color 0.2s ease;
-      }
-
-      .footer-social a:hover {
-        color: #f1c40f;
-      }
-
-      .dark-mode {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
-
-      .dark-mode .navbar {
-        background-color: #2c2c2c !important;
-      }
-
-      .dark-mode .sidebar {
-        background-color: #2c2c2c !important;
-        color: #ffffff;
-      }
-
-      .dark-mode .sidebar .nav-link {
-        color: #ffffff;
-      }
-
-      .dark-mode .sidebar .nav-link:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-      }
-
-      .dark-mode .card {
-        background-color: #2c2c2c;
-        color: #ffffff;
-      }
-
-      .dark-mode .btn-primary {
-        background-color: #4dabf7;
-        border-color: #4dabf7;
-      }
-
-      .dark-mode .btn-danger {
-        background-color: #f74d4d;
-        border-color: #f74d4d;
-      }
-
-      .navbar-brand,
-      .nav-link {
-        transition: color 0.3s ease;
-      }
-
-      .navbar {
-        padding: 0.5rem 1rem;
-        position: fixed;
-        width: 100%;
-        top: 0;
-        z-index: 1050;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background-color: var(--dark-color);
-        box-shadow: var(--shadow-sm);
-      }
-
-      .house-icon-link {
-        color: #fff;
-        text-decoration: none;
-        margin-right: 0.5rem;
-      }
-
-      .house-icon-link:hover {
-        color: #d3d3d3;
-      }
-
-      .navbar-brand-text {
-        color: #fff;
-        font-weight: bold;
-      }
-
-      #themeToggle {
-        background: none;
-        border: none;
-        padding: 0;
-        font-size: 1.5rem;
-        color: #fff;
-        cursor: pointer;
-      }
-
-      #themeToggle i {
-        transition: transform 0.3s ease;
-      }
-
-      #themeToggle:hover {
-        color: #d3d3d3;
-      }
-
-      /* Hamburger Menu Styles */
-      .hamburger-container {
-        display: flex;
-        align-items: center;
-      }
-
-      #hamburgerBtn {
-        background: none;
-        border: none;
-        padding: 0.25rem 0.5rem;
-        margin-right: 1rem;
-        color: #fff;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.3s ease;
-        z-index: 1051;
-        outline: none !important;
-      }
-
-      #hamburgerBtn:hover {
-        transform: scale(1.1);
-      }
-
-      .hamburger-icon {
-        display: inline-block;
-        width: 24px;
-        height: 24px;
-        position: relative;
-        transform: rotate(0deg);
-        transition: 0.5s ease-in-out;
-        cursor: pointer;
-      }
-
-      .hamburger-icon span {
-        display: block;
-        position: absolute;
-        height: 3px;
-        width: 100%;
-        background: #fff;
-        border-radius: 9px;
-        opacity: 1;
-        left: 0;
-        transform: rotate(0deg);
-        transition: 0.25s ease-in-out;
-      }
-
-      .hamburger-icon span:nth-child(1) {
-        top: 0px;
-      }
-
-      .hamburger-icon span:nth-child(2) {
-        top: 8px;
-      }
-
-      .hamburger-icon span:nth-child(3) {
-        top: 16px;
-      }
-
-      #hamburgerBtn.active .hamburger-icon span:nth-child(1) {
-        top: 8px;
-        transform: rotate(135deg);
-      }
-
-      #hamburgerBtn.active .hamburger-icon span:nth-child(2) {
-        opacity: 0;
-        left: -60px;
-      }
-
-      #hamburgerBtn.active .hamburger-icon span:nth-child(3) {
-        top: 8px;
-        transform: rotate(-135deg);
-      }
-
-      /* Sidebar Styles */
-      .sidebar {
-        position: fixed;
-        top: 56px;
-        left: -250px;
-        width: 250px;
-        height: calc(100% - 56px);
-        background-color: #f8f9fa;
-        transition: left 0.3s ease;
-        z-index: 1040;
-        overflow-y: auto;
-        box-shadow: var(--shadow-md);
-      }
-
-      .sidebar.show {
-        left: 0;
-      }
-
-      .sidebar-content {
-        opacity: 0;
-        visibility: hidden;
-        transform: translateX(-20px);
-        transition: all 0.3s ease;
-        pointer-events: none;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .sidebar.show .sidebar-content {
-        opacity: 1;
-        visibility: visible;
-        transform: translateX(0);
-        pointer-events: auto;
-      }
-
-      .sidebar-header {
-        padding: 1rem;
-        border-bottom: 1px solid #dee2e6;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-shrink: 0;
-      }
-
-      .sidebar-title {
-        font-weight: 600;
-        color: var(--dark-color);
-      }
-
-      .sidebar-close {
-        background: none;
-        border: none;
-        font-size: 1.25rem;
-        color: #6c757d;
-        cursor: pointer;
-        transition: color 0.2s ease;
-      }
-
-      .sidebar-close:hover {
-        color: var(--dark-color);
-      }
-
-      .sidebar-menu {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        overflow-y: auto;
-        flex-grow: 1;
-      }
-
-      .sidebar-menu .nav-item {
-        position: relative;
-      }
-
-      .sidebar-menu .nav-link {
-        display: flex;
-        align-items: center;
-        padding: 0.75rem 1rem;
-        color: var(--dark-color);
-        text-decoration: none;
-        transition: var(--transition);
-      }
-
-      .sidebar-menu .nav-link:hover {
-        background-color: rgba(0, 0, 0, 0.05);
-        color: var(--primary-color);
-      }
-
-      .sidebar-menu .nav-link.active {
-        background-color: rgba(61, 139, 64, 0.1);
-        color: var(--primary-color);
-        font-weight: 500;
-        border-left: 3px solid var(--primary-color);
-      }
-
-      .sidebar-menu .nav-link i {
-        margin-right: 0.75rem;
-        width: 20px;
-        text-align: center;
-      }
-
-      .sidebar-divider {
-        height: 1px;
-        margin: 0.5rem 0;
-        overflow: hidden;
-        background-color: #dee2e6;
-      }
-
-      .sidebar-submenu {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        background-color: rgba(0, 0, 0, 0.02);
-      }
-
-      .sidebar-submenu .nav-link {
-        padding-left: 3rem;
-        font-size: 0.9rem;
-      }
-
-      .user-profile {
-        padding: 1rem;
-        border-bottom: 1px solid #dee2e6;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-shrink: 0;
-      }
-
-      .user-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        object-fit: cover;
-      }
-
-      .user-info {
-        flex: 1;
-      }
-
-      .user-name {
-        font-weight: 600;
-        margin-bottom: 0;
-      }
-
-      .user-role {
-        font-size: 0.8rem;
-        color: #6c757d;
-      }
-
-      /* Overlay Styles */
-      .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 1030;
-        display: none;
-        transition: opacity 0.3s ease;
-      }
-
-      .overlay.show {
-        display: block;
-        opacity: 1;
-      }
+        :root {
+            --primary-color: #3d8b40;
+            --secondary-color: #4a90e2;
+            --accent-color: #f28c38;
+            --dark-color: #1a1a1a;
+            --light-color: #f5f5f5;
+            --white-color: #ffffff;
+            --footer-bg: #2c3e50;
+            --footer-link-hover: #f1c40f;
+            --sidebar-bg: #f8f9fa;
+            --sidebar-active-bg: rgba(61, 139, 64, 0.1);
+            --navbar-height: 56px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        
+        .navbar {
+            background-color: var(--footer-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s;
+            height: var(--navbar-height);
+            z-index: 1060;
+        }
+        
+        body.dark-mode .navbar {
+            background-color: #1a252f;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: -250px;
+            width: 250px;
+            height: calc(100vh - var(--navbar-height));
+            background-color: var(--sidebar-bg);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s ease;
+            z-index: 1050;
+            overflow-y: auto;
+        }
+        
+        body.dark-mode .sidebar {
+            background-color: #1f1f1f;
+            color: #e0e0e0;
+        }
+        
+        .sidebar.active {
+            left: 0;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sidebar-profile {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .sidebar-profile {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-profile h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-profile small {
+            color: var(--footer-bg);
+            font-weight: 500;
+        }
+        
+        .sidebar-menu {
+            padding: 0;
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        body.dark-mode .sidebar-menu li {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        body.dark-mode .sidebar-menu a {
+            color: #e0e0e0;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--sidebar-active-bg);
+            color: var(--primary-color);
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            display: none;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .main-content {
+            margin-top: var(--navbar-height);
+            padding: 20px;
+            transition: margin-left 0.3s;
+            min-height: calc(100vh - var(--navbar-height) - 40px);
+        }
+        
+        @media (min-width: 992px) {
+            .sidebar {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+            
+            .sidebar-overlay {
+                display: none !important;
+            }
+            
+            /* Hide close button on large screens */
+            #closeSidebar {
+                display: none;
+            }
+        }
+        
+        .hamburger {
+            display: inline-block;
+            cursor: pointer;
+            padding: 5px;
+            background: transparent;
+            border: none;
+            margin-left: -10px;
+            margin-right: 15px;
+        }
+        
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: white;
+            margin: 5px 0;
+            transition: 0.3s;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+        
+        .footer {
+            background-color: var(--footer-bg);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+            width: 100%;
+        }
+        
+        @media (min-width: 992px) {
+            .footer {
+                margin-left: 250px;
+                width: calc(100% - 250px);
+            }
+        }
+        
+        .footer-hr {
+            border-color: rgba(255, 255, 255, 0.1);
+            margin: 30px 0;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer a:hover {
+            color: var(--footer-link-hover);
+        }
+        
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            margin-left: 10px;
+        }
+        
+        .card {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        body.dark-mode .card {
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #327735;
+            border-color: #327735;
+        }
+        
+        .alert {
+            border-radius: 8px;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid var(--primary-color);
+        }
+        
+        .submenu {
+            padding-left: 20px;
+            background-color: rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        
+        body.dark-mode .submenu {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .submenu.active {
+            display: block;
+        }
+        
+        .has-submenu::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            float: right;
+            transition: transform 0.3s;
+        }
+        
+        .has-submenu.active::after {
+            transform: rotate(180deg);
+        }
     </style>
-  </head>
-  <body
-    id="body"
-    data-page="{{ request.endpoint if request.endpoint else 'main.index' }}"
-  >
-    <nav
-      class="navbar navbar-expand-lg navbar-dark"
-      aria-label="Main navigation"
-    >
-      <div class="container-fluid">
-        <div class="hamburger-container">
-          <button
-            id="hamburgerBtn"
-            class="navbar-toggler"
-            type="button"
-            aria-label="Toggle navigation"
-            aria-expanded="false"
-            onclick="toggleSidebar()"
-          >
-            <div class="hamburger-icon">
-              <span></span>
-              <span></span>
-              <span></span>
+</head>
+<body id="body" data-page="{{ request.endpoint }}">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <button class="hamburger d-lg-none" id="hamburger" type="button">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/homehub.jpg') }}" alt="HomeHub Logo" width="30" height="30" class="me-2">
+                <span>HomeHub</span>
+            </a>
+            
+            <div class="ms-auto d-flex align-items-center">
+                {% if current_user.is_authenticated %}
+                <span class="navbar-text me-3">Welcome, {{ current_user.name }}</span>
+                {% endif %}
+                
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
             </div>
-          </button>
         </div>
-
-        <span class="navbar-brand">
-          <a href="{{ url_for('main.index') }}" class="house-icon-link">
-            <img
-              src="{{ url_for('static', filename='images/homehub.jpg') }}"
-              alt="HomeHub Logo"
-              style="height: 30px; margin-right: 0.5rem"
-            />
-          </a>
-          <span class="navbar-brand-text">HomeHub</span>
-        </span>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            {% if current_user.is_authenticated %}
-            <li class="nav-item">
-              <span class="nav-link">Welcome, {{ current_user.name }}</span>
-            </li>
-            {% endif %}
-            <div id="themeToggle" aria-label="Toggle dark mode">
-              <i class="fas fa-moon"></i>
-            </div>
-          </ul>
-        </div>
-      </div>
     </nav>
-
+    
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
-      <div class="sidebar-content">
         <div class="sidebar-header">
-          <h5 class="sidebar-title">Menu</h5>
-          <button class="sidebar-close" onclick="toggleSidebar()">
-            <i class="fas fa-times"></i>
-          </button>
+            <h5 class="mb-0">Menu</h5>
+            <button class="btn btn-sm text-white" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
-
+        
         {% if current_user.is_authenticated %}
-  <div class="user-profile">
-    {% if current_user.profile_image %}
-      {% set filename = current_user.profile_image.split('static')[-1].lstrip('\\/').replace('\\', '/') %}
-      <img
-        src="{{ url_for('static', filename=filename.replace('images/', 'images/')) }}"
-        alt="User Avatar"
-        class="user-avatar"
-      />
-    {% else %}
-      <img
-        src="{{ url_for('static', filename='images/default-avatar.png') }}"
-        alt="Default Avatar"
-        class="user-avatar"
-      />
-    {% endif %}
-    <div class="user-info">
-      <p class="user-name">{{ current_user.name }}</p>
-      <p class="user-role">{{ current_user.role|title }}</p>
-    </div>
-  </div>
-{% endif %}
-
-
-
+        <div class="sidebar-profile">
+            <img src="{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+           alt="Profile Picture"
+           class="profile-avatar" />
+            <h6>{{ current_user.name }}</h6>
+            <small>{{ current_user.role.title() }}</small>
+        </div>
+        {% endif %}
+        
         <ul class="sidebar-menu">
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.index') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-home"></i>
-              <span>Home</span>
-            </a>
-          </li>
-
-          {% if current_user.is_authenticated %} {% if current_user.role.lower()
-          == 'landlord' %}
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.dashboard') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.properties') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-building"></i>
-              <span>Properties</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.add_property') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-plus-circle"></i>
-              <span>Add Property</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.tenants') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-users"></i>
-              <span>Tenants</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.payments') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-money-bill-wave"></i>
-              <span>Payments</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.maintenance') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tools"></i>
-              <span>Maintenance</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.reports') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-chart-bar"></i>
-              <span>Reports</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.messages') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-envelope"></i>
-              <span>Messages</span>
-            </a>
-          </li>
-
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.settings') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-cog"></i>
-              <span>Settings</span>
-            </a>
-          </li>
-
-          <li class="nav-item">
-            <a
-              href="{{ url_for('landlord.profile') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-envelope"></i>
-              <span>My Profile</span>
-            </a>
-          </li>
-
-          {% elif current_user.role.lower() == 'tenant' %}
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.dashboard') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('house.hotels') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-search"></i>
-              <span>Browse Properties</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
+            <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'home' %}active{% endif %}"><i class="fas fa-home me-2"></i> Home</a></li>
+            
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'landlord' %}
+                <li><a href="{{ url_for('landlord.dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('landlord.properties') }}" class="{% if request.endpoint == 'properties' %}active{% endif %}"><i class="fas fa-building me-2"></i> Properties</a></li>
+                <li><a href="{{ url_for('landlord.add_property') }}" class="{% if request.endpoint == 'add_property' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i> Add Property</a></li>
+                <li><a href="{{ url_for('landlord.tenants') }}" class="{% if request.endpoint == 'tenants' %}active{% endif %}"><i class="fas fa-users me-2"></i> Tenants</a></li>
+                <li><a href="{{ url_for('landlord.payments') }}" class="{% if request.endpoint == 'payments' %}active{% endif %}"><i class="fas fa-money-bill-wave me-2"></i> Payments</a></li>
+                <li><a href="{{ url_for('landlord.maintenance') }}" class="{% if request.endpoint == 'maintenance' %}active{% endif %}"><i class="fas fa-tools me-2"></i> Maintenance</a></li>
+                <li><a href="{{ url_for('landlord.reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}"><i class="fas fa-chart-bar me-2"></i> Reports</a></li>
+                <li><a href="{{ url_for('landlord.messages') }}" class="{% if request.endpoint == 'messages' %}active{% endif %}"><i class="fas fa-envelope me-2"></i> Messages</a></li>
+                <li><a href="{{ url_for('landlord.settings') }}" class="{% if request.endpoint == 'settings' %}active{% endif %}"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                <li><a href="{{ url_for('auth.profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}"><i class="fas fa-user me-2"></i> My Profile</a></li>
+                
+                {% elif current_user.role == 'tenant' %}
+                <li><a href="{{ url_for('tenant.dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('tenant.browse_properties') }}" class="{% if request.endpoint == 'browse_properties' %}active{% endif %}"><i class="fas fa-search me-2"></i> Browse Properties</a></li>
+                <li><a
               href="{{ url_for('tenant.all_bookings') }}"
               class="nav-link"
               onclick="closeSidebarOnMobile()"
             >
               <i class="fas fa-search"></i>
               <span>My Bookings</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.pay_rent') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-money-bill-wave"></i>
-              <span>Pay Rent</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.submit_request') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tools"></i>
-              <span>Maintenance Requests</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.documents') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-file-alt"></i>
-              <span>Documents</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.messages') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-envelope"></i>
-              <span>Messages</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('tenant.profile') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-user"></i>
-              <span>My Profile</span>
-            </a>
-          </li>
-
-          {% elif current_user.role.lower() == 'admin' %}
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.dashboard') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.manage_users') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-users-cog"></i>
-              <span>Manage Users</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.system_settings') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-cogs"></i>
-              <span>System Settings</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.view_reports') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-chart-line"></i>
-              <span>Reports</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.download_audit_log') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-history"></i>
-              <span>Audit Logs</span>
-            </a>
-          </li>
-
-          {% elif current_user.role.lower() == 'service' %}
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.dashboard') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.requests') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-clipboard-list"></i>
-              <span>Service Requests</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.schedule') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-calendar-alt"></i>
-              <span>Schedule</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.earnings') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-money-bill-wave"></i>
-              <span>Earnings</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.profile') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-user"></i>
-              <span>My Profile</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.reviews') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-star"></i>
-              <span>Reviews</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('service_provider.settings') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-cog"></i>
-              <span>Settings</span>
-            </a>
-          </li>
-          {% endif %}
-
-          <li class="nav-item mt-3">
-            <div class="sidebar-divider"></div>
-          </li>
-
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.about') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-info-circle"></i>
-              <span>About Us</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.contact') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-envelope"></i>
-              <span>Contact</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.help') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-question-circle"></i>
-              <span>Help & Support</span>
-            </a>
-          </li>
-
-          <li class="nav-item">
-            <div class="sidebar-divider"></div>
-          </li>
-
-          <li class="nav-item">
-            <a
-              href="{{ url_for('auth.logout') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-sign-out-alt"></i>
-              <span>Logout</span>
-            </a>
-          </li>
-
-          {% else %}
-          <li class="nav-item">
-            <a
-              href="{{ url_for('auth.login') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-sign-in-alt"></i>
-              <span>Login</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('auth.signup') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-user-plus"></i>
-              <span>Sign Up</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <div class="sidebar-divider"></div>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.about') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-info-circle"></i>
-              <span>About Us</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('main.contact') }}"
-              class="nav-link"
-              onclick="closeSidebarOnMobile()"
-            >
-              <i class="fas fa-envelope"></i>
-              <span>Contact</span>
-            </a>
-          </li>
-          {% endif %}
+            </a></li>
+                <li><a href="{{ url_for('tenant.pay_rent') }}" class="{% if request.endpoint == 'pay_rent' %}active{% endif %}"><i class="fas fa-credit-card me-2"></i> Pay Rent</a></li>
+                <li><a href="{{ url_for('tenant.maintenance_requests') }}" class="{% if request.endpoint == 'maintenance_requests' %}active{% endif %}"><i class="fas fa-exclamation-triangle me-2"></i> Maintenance Requests</a></li>
+                <li><a href="{{ url_for('tenant.documents') }}" class="{% if request.endpoint == 'documents' %}active{% endif %}"><i class="fas fa-file-alt me-2"></i> Documents</a></li>
+                <li><a href="{{ url_for('tenant.messages') }}" class="{% if request.endpoint == 'messages' %}active{% endif %}"><i class="fas fa-envelope me-2"></i> Messages</a></li>
+                <li><a href="{{ url_for('tenant.profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}"><i class="fas fa-user me-2"></i> My Profile</a></li>
+                
+                {% elif current_user.role == 'admin' %}
+                <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('manage_users') }}" class="{% if request.endpoint == 'manage_users' %}active{% endif %}"><i class="fas fa-users-cog me-2"></i> Manage Users</a></li>
+                <li><a href="{{ url_for('system_settings') }}" class="{% if request.endpoint == 'system_settings' %}active{% endif %}"><i class="fas fa-cogs me-2"></i> System Settings</a></li>
+                <li><a href="{{ url_for('reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}"><i class="fas fa-chart-bar me-2"></i> Reports</a></li>
+                <li><a href="{{ url_for('audit_logs') }}" class="{% if request.endpoint == 'audit_logs' %}active{% endif %}"><i class="fas fa-history me-2"></i> Audit Logs</a></li>
+                
+                {% elif current_user.role == 'service' %}
+                <li><a href="{{ url_for('service_provider.dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('service_provider.requests') }}" class="{% if request.endpoint == 'service_requests' %}active{% endif %}"><i class="fas fa-clipboard-list me-2"></i> Service Requests</a></li>
+                <li><a href="{{ url_for('service_provider.schedule') }}" class="{% if request.endpoint == 'schedule' %}active{% endif %}"><i class="fas fa-calendar me-2"></i> Schedule</a></li>
+                <li><a href="{{ url_for('service_provider.earnings') }}" class="{% if request.endpoint == 'earnings' %}active{% endif %}"><i class="fas fa-dollar-sign me-2"></i> Earnings</a></li>
+                <li><a href="{{ url_for('service_provider.reviews') }}" class="{% if request.endpoint == 'reviews' %}active{% endif %}"><i class="fas fa-star me-2"></i> Reviews</a></li>
+                <li><a href="{{ url_for('service_provider.settings') }}" class="{% if request.endpoint == 'settings' %}active{% endif %}"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                <li><a href="{{ url_for('service_provider.profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}"><i class="fas fa-user me-2"></i> My Profile</a></li>
+                {% endif %}
+            {% endif %}
+            
+            <li><a href="{{ url_for('main.about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}"><i class="fas fa-info-circle me-2"></i> About Us</a></li>
+            <li><a href="{{ url_for('main.contact') }}" class="{% if request.endpoint == 'contact' %}active{% endif %}"><i class="fas fa-phone me-2"></i> Contact</a></li>
+            <li><a href="{{ url_for('main.help') }}" class="{% if request.endpoint == 'help' %}active{% endif %}"><i class="fas fa-question-circle me-2"></i> Help & Support</a></li>
+            
+            {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+            {% else %}
+            <li><a href="{{ url_for('auth.login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}"><i class="fas fa-sign-in-alt me-2"></i> Login</a></li>
+            <li><a href="{{ url_for('auth.signup') }}" class="{% if request.endpoint == 'signup' %}active{% endif %}"><i class="fas fa-user-plus me-2"></i> Sign Up</a></li>
+            {% endif %}
         </ul>
-      </div>
     </div>
-
-    <main class="container my-4" id="main">
-      {% with messages = get_flashed_messages(with_categories=true) %} {% if
-      messages %} {% for category, message in messages %}
-      <div
-        class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
-        role="alert"
-      >
-        {{ message }}
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="alert"
-          aria-label="Close"
-        ></button>
-      </div>
-      {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
-    </main>
-
-    <footer aria-label="Site footer">
-      <div class="footer-content">
-        <div class="row">
-          <div class="col-12 col-md-4 footer-section">
-            <h5>HomeHub</h5>
-            <img
-              src="{{ url_for('static', filename='images/homehub.jpg') }}"
-              alt="HomeHub Logo"
-              style="height: 40px; margin-bottom: 1rem"
-            />
-            <p>
-              Your trusted platform for seamless property management, connecting
-              landlords, tenants, and service providers.
-            </p>
-          </div>
-          <div class="col-12 col-md-4 footer-section">
-            <h5>Quick Links</h5>
-            <ul class="space-y-2">
-              <li><a href="{{ url_for('main.index') }}">Home</a></li>
-              <li><a href="{{ url_for('main.about') }}">About Us</a></li>
-              <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
-              {% if current_user.is_authenticated %} {% if
-              current_user.role.lower() == 'landlord' %}
-              <li>
-                <a href="{{ url_for('landlord.dashboard') }}">Dashboard</a>
-              </li>
-              <li>
-                <a href="{{ url_for('landlord.add_property') }}"
-                  >Add Property</a
-                >
-              </li>
-              {% elif current_user.role.lower() == 'tenant' %}
-              <li><a href="{{ url_for('tenant.dashboard') }}">Dashboard</a></li>
-              <li>
-                <a href="{{ url_for('house.hotels') }}">Browse Properties</a>
-              </li>
-              {% elif current_user.role.lower() == 'admin' %}
-              <li>
-                <a href="{{ url_for('admin.manage_users') }}">Manage Users</a>
-              </li>
-              {% elif current_user.role.lower() == 'service' %}
-              <li>
-                <a href="{{ url_for('service_provider.dashboard') }}"
-                  >Dashboard</a
-                >
-              </li>
-              {% endif %} {% else %}
-              <li><a href="{{ url_for('auth.signup') }}">Sign Up</a></li>
-              <li><a href="{{ url_for('auth.login') }}">Login</a></li>
-              {% endif %}
-              <li>
-                <a href="{{ url_for('main.accessibility') }}"
-                  >Accessibility Statement</a
-                >
-              </li>
-            </ul>
-          </div>
-          <div class="col-12 col-md-4 footer-section">
-            <h5>Contact Us</h5>
-            <p>
-              Email: <a href="mailto:support@homehub.com">support@homehub.com</a
-              ><br />
-              Phone: +1-800-555-1234
-            </p>
-            <div class="footer-social mt-4">
-              <a href="https://twitter.com/homehub" aria-label="Twitter">
-                <i class="fab fa-twitter"></i>
-              </a>
-              <a
-                href="https://linkedin.com/company/homehub"
-                aria-label="LinkedIn"
-              >
-                <i class="fab fa-linkedin-in"></i>
-              </a>
-              <a href="https://instagram.com/homehub" aria-label="Instagram">
-                <i class="fab fa-instagram"></i>
-              </a>
-            </div>
-            <div class="mt-4">
-              <h5>Stay Updated</h5>
-              <p>
-                <a href="{{ url_for('main.subscribe') }}"
-                  >Subscribe to our newsletter</a
-                >
-              </p>
-            </div>
-          </div>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Main Content -->
+    <main class="main-content" id="main">
+        <div class="container my-4">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
         </div>
-        <hr class="footer-hr" />
-        <p class="text-center">
-          &copy; <span id="currentYear"></span> HomeHub. All rights reserved.
-          <br />
-          <a href="{{ url_for('main.terms') }}">Terms of Service</a> |
-          <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
-        </p>
-      </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ url_for('static', filename='images/homehub.jpg') }}" alt="HomeHub Logo" width="40" height="40" class="me-2">
+                        <h5 class="mb-0">HomeHub</h5>
+                    </div>
+                    <p>Your one-stop solution for property management. Connecting landlords, tenants, and service providers in a seamless platform.</p>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{{ url_for('index') }}">Home</a></li>
+                        <li class="mb-2"><a href="{{ url_for('main.about') }}">About Us</a></li>
+                        
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.role in ['landlord', 'tenant', 'admin', 'service_provider'] %}
+                            
+                            {% endif %}
+                        {% else %}
+                        <li class="mb-2"><a href="{{ url_for('auth.signup') }}">Sign Up</a></li>
+                        {% endif %}
+                        
+                        <li class="mb-2"><a href="{{ url_for('main.help') }}">Help & Support</a></li>
+                        <li class="mb-2"><a href="{{ url_for('main.contact') }}">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3">Contact Us</h5>
+                    <p><i class="fas fa-envelope me-2"></i> info@homehub.com</p>
+                    <p><i class="fas fa-phone me-2"></i> +1 (123) 456-7890</p>
+                    
+                    <div class="d-flex mb-3">
+                        <a href="#" class="me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-linkedin fa-lg"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                    
+                    <form id="newsletterForm">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Subscribe to newsletter" aria-label="Subscribe to newsletter">
+                            <button class="btn btn-primary" type="submit">Subscribe</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <hr class="footer-hr">
+            
+            <div class="row">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <p>&copy; <span id="currentYear"></span> HomeHub. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="{{ url_for('main.terms') }}" class="me-3">Terms of Service</a>
+                    <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
     </footer>
-
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js"
-      defer
-    ></script>
-    <script
-      src="{{ url_for('static', filename='javascript/main.js') }}"
-      defer
-    ></script>
+    
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
     <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        // Set current year in footer
-        document.getElementById("currentYear").textContent =
-          new Date().getFullYear();
-
-        // Dark mode toggle functionality
-        const themeToggle = document.getElementById("themeToggle");
-        const body = document.getElementById("body");
-        const icon = themeToggle ? themeToggle.querySelector("i") : null;
-
-        if (!themeToggle || !body || !icon) {
-          console.error("Theme toggle, body, or icon element not found");
-          return;
-        }
-
-        // Load saved theme
-        const savedTheme = localStorage.getItem("theme");
-        if (savedTheme === "dark") {
-          body.classList.add("dark-mode");
-          icon.classList.replace("fa-moon", "fa-sun");
-        }
-
-        themeToggle.addEventListener("click", () => {
-          body.classList.toggle("dark-mode");
-          if (body.classList.contains("dark-mode")) {
-            icon.classList.replace("fa-moon", "fa-sun");
-            localStorage.setItem("theme", "dark");
-          } else {
-            icon.classList.replace("fa-sun", "fa-moon");
-            localStorage.setItem("theme", "light");
-          }
+        // Theme Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+            
+            // Check for saved theme preference or default to light
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            if (currentTheme === 'dark') {
+                body.classList.add('dark-mode');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                
+                if (body.classList.contains('dark-mode')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            // Sidebar Toggle
+            const hamburger = document.getElementById('hamburger');
+            const sidebar = document.getElementById('sidebar');
+            const closeSidebar = document.getElementById('closeSidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+                hamburger.classList.toggle('active');
+            }
+            
+            function closeSidebarOnMobile() {
+                if (window.innerWidth < 992) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            }
+            
+            hamburger.addEventListener('click', toggleSidebar);
+            closeSidebar.addEventListener('click', closeSidebarOnMobile);
+            sidebarOverlay.addEventListener('click', closeSidebarOnMobile);
+            
+            // Close sidebar when window is resized to desktop size
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            });
+            
+            // Initialize sidebar - ensure it's closed on mobile
+            function initializeSidebar() {
+                // On mobile, sidebar should be closed by default
+                if (window.innerWidth < 992) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                    hamburger.classList.remove('active');
+                } else {
+                    // On desktop, sidebar is always visible
+                    sidebar.classList.add('active');
+                }
+            }
+            
+            initializeSidebar();
+            
+            // Set current year in footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            
+            // Handle newsletter form submission
+            document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = this.querySelector('input[type="email"]').value;
+                
+                // Here you would typically send the email to your server
+                // For demonstration, we'll just show an alert
+                alert(`Thank you for subscribing with email: ${email}`);
+                this.reset();
+            });
+            
+            // Session refresh to keep user logged in
+            let sessionTimer;
+            
+            function resetSessionTimer() {
+                clearTimeout(sessionTimer);
+                sessionTimer = setTimeout(function() {
+                    // Make a request to refresh the session
+                    fetch('/refresh-session', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        }
+                    }).then(response => {
+                        if (response.ok) {
+                            resetSessionTimer(); // Reset the timer if the request was successful
+                        }
+                    }).catch(error => {
+                        console.error('Error refreshing session:', error);
+                    });
+                }, 14 * 60 * 1000); // 14 minutes
+            }
+            
+            // Initialize session timer
+            resetSessionTimer();
+            
+            // Reset timer on user activity
+            document.addEventListener('click', resetSessionTimer);
+            document.addEventListener('keypress', resetSessionTimer);
+            document.addEventListener('scroll', resetSessionTimer);
         });
-
-        // Initialize sidebar state
-        initializeSidebar();
-
-        // Handle window resize
-        window.addEventListener("resize", initializeSidebar);
-      });
-
-      // Create and add overlay dynamically when needed
-      function createOverlay() {
-        // Check if overlay already exists
-        if (document.getElementById("overlay")) {
-          return document.getElementById("overlay");
-        }
-
-        // Create overlay element
-        const overlay = document.createElement("div");
-        overlay.id = "overlay";
-        overlay.className = "overlay";
-        overlay.style.position = "fixed";
-        overlay.style.top = "0";
-        overlay.style.left = "0";
-        overlay.style.width = "100%";
-        overlay.style.height = "100%";
-        overlay.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
-        overlay.style.zIndex = "1030";
-        overlay.style.display = "none";
-        overlay.onclick = toggleSidebar;
-
-        // Add to body
-        document.body.appendChild(overlay);
-
-        return overlay;
-      }
-
-      // Sidebar toggle functionality
-      function toggleSidebar() {
-        const sidebar = document.getElementById("sidebar");
-        const hamburgerBtn = document.getElementById("hamburgerBtn");
-        const overlay = createOverlay();
-
-        // Toggle classes
-        sidebar.classList.toggle("show");
-        hamburgerBtn.classList.toggle("active");
-        overlay.classList.toggle("show");
-
-        // Update aria-expanded attribute for accessibility
-        const isExpanded = hamburgerBtn.classList.contains("active");
-        hamburgerBtn.setAttribute("aria-expanded", isExpanded);
-      }
-
-      // Close sidebar when clicking on a link (all screen sizes)
-      function closeSidebarOnMobile() {
-        const sidebar = document.getElementById("sidebar");
-        const hamburgerBtn = document.getElementById("hamburgerBtn");
-        const overlay = document.getElementById("overlay");
-
-        // Remove classes to close sidebar
-        sidebar.classList.remove("show");
-        hamburgerBtn.classList.remove("active");
-        if (overlay) {
-          overlay.classList.remove("show");
-        }
-        hamburgerBtn.setAttribute("aria-expanded", "false");
-      }
-
-      // Initialize sidebar state
-      function initializeSidebar() {
-        const sidebar = document.getElementById("sidebar");
-        const hamburgerBtn = document.getElementById("hamburgerBtn");
-        const overlay = document.getElementById("overlay");
-
-        // Sidebar is hidden by default on all screen sizes
-        sidebar.classList.remove("show");
-        hamburgerBtn.classList.remove("active");
-        hamburgerBtn.setAttribute("aria-expanded", "false");
-        if (overlay) {
-          overlay.classList.remove("show");
-        }
-      }
-
-        let activityTimeout;
-
-    function refreshSession() {
-        fetch('/refresh-session', { method: 'POST', credentials: 'same-origin' });
-    }
-
-    function resetTimer() {
-        clearTimeout(activityTimeout);
-        activityTimeout = setTimeout(refreshSession, 5 * 60 * 1000); // every 5 mins of activity
-    }
-
-    window.onload = resetTimer;
-    document.onmousemove = resetTimer;
-    document.onkeypress = resetTimer;
     </script>
-  </body>
+</body>
 </html>

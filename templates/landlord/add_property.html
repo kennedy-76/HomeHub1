@@ -586,7 +586,7 @@
     <div class="col-lg-8">
       <div class="form-card">
         <form id="addPropertyForm" enctype="multipart/form-data" method="POST" action="{{ url_for('landlord.add_property') }}">
-         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
           
           <!-- Basic Information -->

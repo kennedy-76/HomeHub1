@@ -6,7 +6,7 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from datetime import date, datetime
 from extensions import db, csrf
-from models.models import User, House, Booking, Payment, MaintenanceRequest, ServiceProvider, PaymentMethods
+from models.models import Notification, User, House, Booking, Payment, MaintenanceRequest, ServiceProvider, PaymentMethods
 from sqlalchemy.orm import joinedload   # For eager loading,3 most recently books
 from models.models import ChatMessage, User 
 from sqlalchemy import or_, desc
@@ -672,3 +672,59 @@ def profile():
         return redirect(url_for("landlord.profile"))
 
     return render_template("landlord/profile.html", stats={})
+
+
+
+@landlord_bp.route('/api/notifications')
+@login_required
+def landlord_notifications():
+    if current_user.role != 'landlord':
+        return jsonify({"error": "Unauthorized"}), 403
+
+    notifications = Notification.query.filter_by(
+        user_id=current_user.id
+    ).order_by(Notification.created_at.desc()).all()
+
+    data = []
+    for n in notifications:
+        tenant_name = n.tenant.name if hasattr(n, 'tenant') and n.tenant else None
+        tenant_avatar = url_for('static', filename=n.tenant.profile_picture) if hasattr(n, 'tenant') and n.tenant and n.tenant.profile_picture else None
+        house_title = n.house.title if n.house else None  # FIXED
+
+        data.append({
+            "id": n.id,
+            "title": n.title,
+            "message": n.message,
+            "is_read": n.read,
+            "created_at": n.created_at.isoformat(),
+            "type": "info",
+            "tenant_name": tenant_name,
+            "tenant_avatar": tenant_avatar,
+            "house_title": house_title
+        })
+
+    return jsonify({
+        "notifications": data,
+        "unread_count": sum(1 for n in notifications if not n.read)
+    })
+
+
+
+
+@landlord_bp.route('/api/notifications/mark-all-read', methods=['POST'])
+@login_required
+def mark_all_notifications_read():
+    if current_user.role != 'landlord':
+        return jsonify({"success": False, "error": "Unauthorized"}), 403
+
+    Notification.query.filter_by(
+        user_id=current_user.id,
+        read=False
+    ).update({"read": True})
+
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "unread_count": 0
+    })

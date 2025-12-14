@@ -164,7 +164,7 @@
     {% endwith %}
 
     <form method="POST" action="{{ url_for('auth.verify_email') }}" id="verifyForm">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="code" id="full_code" />
 
       <div class="code-container">

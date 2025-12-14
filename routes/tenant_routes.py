@@ -141,8 +141,10 @@ def dashboard():
     ).order_by(MaintenanceRequest.date_submitted.desc()).all()
     
     notifications = Notification.query.filter_by(
-        tenant_id=current_user.id
-    ).order_by(Notification.date.desc()).all()
+        user_id=current_user.id
+    ).order_by(Notification.created_at.desc()).all()
+
+
     
     events = Event.query.filter_by(tenant_id=current_user.id).all()
 
@@ -677,3 +679,9 @@ def property_details(house_id):
     return render_template('tenant/property_details.html', property=house)
 
 
+@tenant_bp.route('/maintenance-requests')
+@login_required
+def maintenance_requests():
+    # Fetch all requests for the logged-in tenant
+    requests = MaintenanceRequest.query.filter_by(tenant_id=current_user.id).order_by(MaintenanceRequest.date_submitted.desc()).all()
+    return render_template('tenant/maintenance_requests.html', requests=requests)

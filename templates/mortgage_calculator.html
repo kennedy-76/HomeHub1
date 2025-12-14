@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+{% block title %}Mortgage Calculator - HomeHub{% endblock %}
+{% block content %}
+<style>
+  :root {
+    --primary: #4361ee;
+    --primary-dark: #3a0ca3;
+    --secondary: #7209b7;
+    --accent: #f72585;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --success: #06ffa5;
+    --info: #00b4d8;
+    --warning: #ffbe0b;
+    --danger: #e63946;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+    --border-radius: 15px;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f8f9fa;
+    color: var(--dark);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+  }
+
+  .navbar {
+    background-color: white;
+    box-shadow: var(--shadow);
+    padding: 1rem 0;
+  }
+
+  .navbar-brand {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.5rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .page-title i {
+    font-size: 2.5rem;
+    margin-right: 0.5rem;
+    color: var(--primary);
+  }
+
+  .page-description {
+    font-size: 1.1rem;
+    color: #555;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+
+  .calculator-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+  }
+
+  .form-control:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+  }
+
+  .input-group {
+    position: relative;
+  }
+
+  .input-group-text {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  .input-group-prepend {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    font-size: 1rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+  }
+
+  .btn-outline:hover {
+    background: var(--primary);
+    color: white;
+  }
+
+  .btn-block {
+    display: block;
+    width: 100%;
+  }
+
+  .results-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: none;
+  }
+
+  .results-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .results-title i {
+    color: var(--primary);
+    margin-right: 0.5rem;
+  }
+
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .result-item:last-child {
+    border-bottom: none;
+  }
+
+  .result-label {
+    font-weight: 600;
+    color: #555;
+  }
+
+  .result-value {
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  .loan-breakdown {
+    margin-top: 2rem;
+  }
+
+  .loan-breakdown-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1rem;
+  }
+
+  .progress-bar {
+    height: 10px;
+    background-color: var(--light);
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .progress {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+    border-radius: 5px;
+  }
+
+  .progress-principal {
+    width: 70%;
+  }
+
+  .progress-interest {
+    width: 30%;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    margin-top: 2rem;
+    transition: var(--transition);
+  }
+
+  .back-link:hover {
+    color: var(--primary-dark);
+  }
+
+  .back-link i {
+    margin-right: 0.5rem;
+  }
+
+  .whatsapp-section {
+    margin-top: 3rem;
+    text-align: center;
+    padding: 2rem;
+    background-color: rgba(67, 97, 238, 0.1);
+    border-radius: var(--border-radius);
+  }
+
+  .whatsapp-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+  }
+
+  .whatsapp-description {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 1.5rem;
+  }
+
+  .whatsapp-btn {
+    background-color: #25d366;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .whatsapp-btn:hover {
+    background-color: #128c7e;
+    transform: translateY(-3px);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast-success {
+    background-color: var(--success);
+    color: white;
+  }
+
+  .toast-error {
+    background-color: var(--danger);
+    color: white;
+  }
+
+  .toast-info {
+    background-color: var(--info);
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 1rem;
+    }
+    
+    .page-title {
+      font-size: 2rem;
+    }
+    
+    .results-card {
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-calculator"></i>
+      Mortgage Calculator
+    </h1>
+    <p class="page-description">
+      Calculate your monthly mortgage payments and find out how much you can afford
+    </p>
+  </div>
+
+  <!-- Calculator Card -->
+  <div class="calculator-card">
+    <form id="mortgageForm">
+      <div class="form-group">
+        <label for="propertyPrice" class="form-label">Property Price (KES)</label>
+        <div class="input-group">
+          <input type="number" id="propertyPrice" class="form-control" placeholder="Enter property price" min="10000" required>
+          <span class="input-group-text">KES</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="downPayment" class="form-label">Down Payment (KES)</label>
+        <div class="input-group">
+          <input type="number" id="downPayment" class="form-control" placeholder="Enter down payment" min="0" required>
+          <span class="input-group-text">KES</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="interestRate" class="form-label">Interest Rate (%)</label>
+        <div class="input-group">
+          <input type="number" id="interestRate" class="form-control" placeholder="Enter interest rate" min="0.1" max="30" step="0.1" required>
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="loanTerm" class="form-label">Loan Term (Years)</label>
+        <div class="input-group">
+          <input type="number" id="loanTerm" class="form-control" placeholder="Enter loan term in years" min="1" max="40" required>
+          <span class="input-group-text">Years</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="calculateMortgage()">
+        Calculate Mortgage
+      </button>
+    </form>
+  </div>
+
+  <!-- Results Card -->
+  <div class="results-card" id="resultsCard">
+    <h2 class="results-title">
+      <i class="fas fa-chart-line"></i>
+      Mortgage Calculation Results
+    </h2>
+
+    <div class="result-item">
+      <span class="result-label">Monthly Payment:</span>
+      <span class="result-value" id="monthlyPayment">KES 0</span>
+    </div>
+
+    <div class="result-item">
+      <span class="result-label">Total Interest Paid:</span>
+      <span class="result-value" id="totalInterest">KES 0</span>
+    </div>
+
+    <div class="result-item">
+      <span class="result-label">Total Amount Paid:</span>
+      <span class="result-value" id="totalAmount">KES 0</span>
+    </div>
+
+    <div class="loan-breakdown">
+      <h3 class="loan-breakdown-title">Loan Breakdown</h3>
+      
+      <div class="progress-bar">
+        <div class="progress progress-principal"></div>
+        <div class="progress progress-interest"></div>
+      </div>
+      
+      <div class="result-item">
+        <span class="result-label">Principal Amount:</span>
+        <span class="result-value" id="principalAmount">KES 0</span>
+      </div>
+      
+      <div class="result-item">
+        <span class="result-label">Interest Amount:</span>
+        <span class="result-value" id="interestAmount">KES 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Section -->
+  <div class="whatsapp-section">
+    <h3 class="whatsapp-title">Need More Information?</h3>
+    <p class="whatsapp-description">
+      Our mortgage experts are available to help you find the best financing options for your dream home.
+    </p>
+    <button class="whatsapp-btn" onclick="contactWhatsAppExpert()">
+      <i class="fab fa-whatsapp"></i>
+      Chat with Mortgage Expert
+    </button>
+  </div>
+
+  <!-- Back Link -->
+  <div class="text-center">
+    <a href="{{ url_for('tenant.properties') }}" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      Back to Properties
+    </a>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+
+<script>
+  // Define functions in global scope
+  window.calculateMortgage = function() {
+    // Get form values
+    const propertyPrice = parseFloat(document.getElementById('propertyPrice').value) || 0;
+    const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+    const interestRate = parseFloat(document.getElementById('interestRate').value) || 0;
+    const loanTerm = parseInt(document.getElementById('loanTerm').value) || 0;
+    
+    // Validate inputs
+    if (propertyPrice <= 0) {
+      showToast("Please enter a valid property price", "error");
+      return;
+    }
+    
+    if (downPayment < 0) {
+      showToast("Please enter a valid down payment", "error");
+      return;
+    }
+    
+    if (interestRate <= 0) {
+      showToast("Please enter a valid interest rate", "error");
+      return;
+    }
+    
+    if (loanTerm <= 0) {
+      showToast("Please enter a valid loan term", "error");
+      return;
+    }
+    
+    // Calculate mortgage
+    const principal = propertyPrice - downPayment;
+    const monthlyRate = interestRate / 100 / 12;
+    const numberOfPayments = loanTerm * 12;
+    
+    // Calculate monthly payment using the formula: M = P [i(1+i)^n] / [(1+i)^n-1]
+    const monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+    
+    const totalAmount = monthlyPayment * numberOfPayments;
+    const totalInterest = totalAmount - principal;
+    
+    // Update results
+    document.getElementById('monthlyPayment').textContent = `KES ${monthlyPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    document.getElementById('totalInterest').textContent = `KES ${totalInterest.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    document.getElementById('totalAmount').textContent = `KES ${totalAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    document.getElementById('principalAmount').textContent = `KES ${principal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    document.getElementById('interestAmount').textContent = `KES ${totalInterest.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    
+    // Show results card
+    document.getElementById('resultsCard').style.display = 'block';
+    
+    // Scroll to results
+    document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth' });
+    
+    showToast("Mortgage calculated successfully", "success");
+  };
+  
+  window.contactWhatsAppExpert = function() {
+    const phoneNumber = "+254712345678"; // Replace with actual mortgage expert number
+    const message = "Hi, I'm interested in getting a mortgage for a property and would like more information about your services.";
+    
+    window.open(`https://wa.me/${phoneNumber.replace(/[^\d+]/g, '')}?text=${encodeURIComponent(message)}`, '_blank');
+  };
+  
+  window.showToast = function(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    
+    // Show toast
+    toast.classList.add('show');
+    
+    // Hide toast after 3 seconds
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  };
+  
+  // Auto-fill example data (for demonstration)
+  document.addEventListener('DOMContentLoaded', function() {
+    // Example property price
+    document.getElementById('propertyPrice').value = '5000000';
+    
+    // Example down payment (20% of property price)
+    const propertyPriceInput = document.getElementById('propertyPrice');
+    propertyPriceInput.addEventListener('input', function() {
+      const price = parseFloat(this.value) || 0;
+      const downPayment = price * 0.2; // 20% down payment
+      document.getElementById('downPayment').value = downPayment.toFixed(2);
+    });
+    
+    // Set example interest rate
+    document.getElementById('interestRate').value = '7.5';
+    
+    // Set example loan term
+    document.getElementById('loanTerm').value = '25';
+  });
+</script>
+{% endblock %}

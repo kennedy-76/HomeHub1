@@ -1,6 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from models.models import House, db
+
+from flask import Blueprint, jsonify, render_template, request, redirect, session, url_for, flash
+from models.models import House, Notification, SavedProperty, TourRequest, db
 from flask_login import current_user
+from datetime import datetime
+
+from flask_wtf.csrf import validate_csrf, CSRFError
 
 main_bp = Blueprint('main', __name__)
 
@@ -203,4 +207,113 @@ def view_property(house_id):
     print(f"Processed image_list: {image_list}")  # Debug
     return render_template('view_property.html', property=property, image_list=image_list)
 
+
+
+@main_bp.route('/tour-request', methods=['POST'])
+def tour_request():
+    try:
+        if request.is_json:
+            data = request.get_json()
+            print("Received JSON:", data)
+
+            required_fields = [
+                "property_id",
+                "visitor_name",
+                "visitor_phone",
+                "visitor_email",
+                "preferred_date",
+                "preferred_time"
+            ]
+
+            if not all(data.get(f) for f in required_fields):
+                return jsonify({"error": "Please fill in all required fields."}), 400
+
+            # 1️⃣ Get the property
+            property = House.query.get_or_404(data["property_id"])
+
+            # 2️⃣ Save tour request
+            tour_request = TourRequest(
+                property_id=data["property_id"],
+                visitor_name=data["visitor_name"],
+                visitor_phone=data["visitor_phone"],
+                visitor_email=data["visitor_email"],
+                preferred_date=datetime.strptime(
+                    data["preferred_date"], '%Y-%m-%d'
+                ).date(),
+                preferred_time=data["preferred_time"],
+                message=data.get("message")
+            )
+            db.session.add(tour_request)
+
+            # 3️⃣ Create notification for landlord (property owner)
+            notification = Notification(
+                user_id=property.owner_id,   # 🔥 landlord gets it
+                title="New Tour Request",
+                message=(
+                    f"{data['visitor_name']} requested a tour for "
+                    f"'{property.title}' on {data['preferred_date']} "
+                    f"at {data['preferred_time']}"
+                ),
+                read=False
+            )
+            db.session.add(notification)
+
+            # 4️⃣ Commit once
+            db.session.commit()
+
+            return jsonify({
+                "success": True,
+                "message": "Tour request submitted successfully!"
+            })
+
+        else:
+            # HTML form submission (leave as-is or handle later)
+            pass
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        db.session.rollback()
+        return jsonify({"error": f"Server error: {e}"}), 500
+
+
+
+@main_bp.route('/api/properties/<int:property_id>/save', methods=['POST'])
+def save_property(property_id):
+    # USER IS LOGGED IN → save in DB
+    if current_user.is_authenticated:
+        saved = SavedProperty.query.filter_by(
+            user_id=current_user.id,
+            house_id=property_id
+        ).first()
+
+        if saved:
+            db.session.delete(saved)
+            db.session.commit()
+            return jsonify(success=True, saved=False)
+
+        new_save = SavedProperty(
+            user_id=current_user.id,
+            house_id=property_id
+        )
+        db.session.add(new_save)
+        db.session.commit()
+        return jsonify(success=True, saved=True)
+
+    # GUEST USER → save in session
+    saved_properties = session.get("saved_properties", [])
+
+    if property_id in saved_properties:
+        saved_properties.remove(property_id)
+        session["saved_properties"] = saved_properties
+        return jsonify(success=True, saved=False, guest=True)
+
+    saved_properties.append(property_id)
+    session["saved_properties"] = saved_properties
+    return jsonify(success=True, saved=True, guest=True)
+
+
+@main_bp.route('/mortgage-calculator')
+def mortgage_calculator():
+    return render_template('mortgage_calculator.html')
 

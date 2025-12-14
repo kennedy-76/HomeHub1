@@ -1,5 +1,6 @@
-{% extends 'base.html' %} {% block title %}Your Profile{% endblock %} {% block
-content %}
+{% extends 'base.html' %} 
+{% block title %}Your Profile{% endblock %} 
+{% block content %}
 
 <style>
   :root {
@@ -561,6 +562,21 @@ content %}
 </style>
 
 <div class="profile-container">
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %} 
+    {% if messages %} 
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+          <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+          <span>{{ message }}</span>
+          <button class="alert-close" onclick="this.parentElement.style.display='none'">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      {% endfor %} 
+    {% endif %} 
+  {% endwith %}
+
   <!-- Profile Header -->
   <div class="profile-header">
     <div class="header-content">
@@ -573,17 +589,19 @@ content %}
       <div class="header-actions">
         <div class="notification-icon">
           <i class="fas fa-bell"></i>
-          <span class="notification-badge">3</span>
+          {% if unread_notifications_count > 0 %}
+          <span class="notification-badge">{{ unread_notifications_count }}</span>
+          {% endif %}
         </div>
         <div class="user-profile">
           <img
-            src="https://randomuser.me/api/portraits/men/32.jpg"
+            src="{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}"
             alt="User Avatar"
             class="user-avatar"
           />
           <div class="user-info">
             <h4>{{ current_user.name }}</h4>
-            <p>{{ current_user.role }}</p>
+            <p>{{ current_user.role|title }}</p>
           </div>
         </div>
       </div>
@@ -594,7 +612,7 @@ content %}
   <div class="profile-card">
     <div class="profile-avatar-container">
       <img
-        src="https://randomuser.me/api/portraits/men/32.jpg"
+        src="{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}"
         alt="Profile Picture"
         class="profile-avatar"
         id="profileAvatar"
@@ -612,7 +630,7 @@ content %}
 
     <div class="profile-info">
       <h2 class="profile-name">{{ current_user.name }}</h2>
-      <span class="profile-role">{{ current_user.role }}</span>
+      <span class="profile-role">{{ current_user.role|title }}</span>
 
       <div class="profile-stats">
         <div class="profile-stat">
@@ -620,7 +638,7 @@ content %}
           <div class="stat-label">User ID</div>
         </div>
         <div class="profile-stat">
-          <div class="stat-value">{{ current_user.role }}</div>
+          <div class="stat-value">{{ current_user.role|title }}</div>
           <div class="stat-label">Role</div>
         </div>
         <div class="profile-stat">
@@ -640,7 +658,7 @@ content %}
       </h3>
     </div>
 
-    <form id="profileForm" method="POST" action="/update_profile">
+    <form id="profileForm" method="POST" action="{{ url_for('main.update_profile') }}">
       <div class="form-row">
         <div class="form-group">
           <label for="name">Full Name</label>
@@ -701,9 +719,7 @@ content %}
           class="form-control"
           rows="4"
           placeholder="Tell us about yourself"
-        >
-{{ current_user.bio or '' }}</textarea
-        >
+        >{{ current_user.bio or '' }}</textarea>
       </div>
 
       <div class="form-actions">
@@ -739,7 +755,7 @@ content %}
         Change Password
       </h3>
     </div>
-    <form id="passwordForm" method="POST" action="/change_password">
+    <form id="passwordForm" method="POST" action="{{ url_for('main.change_password') }}">
       <div class="form-row">
         <div class="form-group">
           <label for="current_password">Current Password</label>
@@ -782,7 +798,8 @@ content %}
   </div>
 </div>
 
-{% endblock %} {% block extra_js %}
+{% endblock %} 
+{% block extra_js %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Notification Toast Function
@@ -815,18 +832,60 @@ content %}
       }, 3000);
     }
 
-    // Avatar Upload Preview
+    // Avatar Upload Preview and Submission
     const avatarUpload = document.getElementById("avatarUpload");
     const profileAvatar = document.getElementById("profileAvatar");
 
     avatarUpload.addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (file) {
+        // Check file size (limit to 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("File size must be less than 5MB", "danger");
+          return;
+        }
+
+        // Check file type
+        if (!file.type.match('image.*')) {
+          showToast("Please select an image file", "danger");
+          return;
+        }
+
         const reader = new FileReader();
 
         reader.onload = function (event) {
           profileAvatar.src = event.target.result;
-          showToast("Profile picture updated successfully", "success");
+          
+          // Create FormData for avatar upload
+          const formData = new FormData();
+          formData.append('avatar', file);
+          
+          // Show loading state
+          showToast("Uploading profile picture...", "info");
+          
+          // Upload avatar to server
+          fetch('{{ url_for("main.upload_avatar") }}', {
+            method: 'POST',
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              showToast("Profile picture updated successfully", "success");
+              // Update user avatar in header
+              document.querySelector('.user-avatar').src = event.target.result;
+            } else {
+              showToast(data.message || "Error uploading profile picture", "danger");
+              // Revert to original avatar on error
+              profileAvatar.src = "{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}";
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            showToast("Error uploading profile picture", "danger");
+            // Revert to original avatar on error
+            profileAvatar.src = "{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}";
+          });
         };
 
         reader.readAsDataURL(file);
@@ -865,8 +924,19 @@ content %}
           submitButton.innerHTML = originalText;
           submitButton.disabled = false;
 
-          // Show success message
-          showToast("Profile updated successfully!", "success");
+          if (data.success) {
+            // Show success message
+            showToast("Profile updated successfully!", "success");
+            
+            // Update name in header if changed
+            if (formData.get('name')) {
+              document.querySelector('.user-info h4').textContent = formData.get('name');
+              document.querySelector('.profile-name').textContent = formData.get('name');
+            }
+          } else {
+            // Show error message
+            showToast(data.message || "Error updating profile", "danger");
+          }
         })
         .catch((error) => {
           // Reset button state
@@ -891,6 +961,12 @@ content %}
 
       if (newPassword !== confirmPassword) {
         showToast("Passwords do not match", "danger");
+        return;
+      }
+
+      // Validate password length
+      if (newPassword.length < 8) {
+        showToast("Password must be at least 8 characters long", "danger");
         return;
       }
 
@@ -921,8 +997,13 @@ content %}
           submitButton.disabled = false;
           this.reset();
 
-          // Show success message
-          showToast("Password updated successfully!", "success");
+          if (data.success) {
+            // Show success message
+            showToast("Password updated successfully!", "success");
+          } else {
+            // Show error message
+            showToast(data.message || "Error updating password", "danger");
+          }
         })
         .catch((error) => {
           // Reset button state

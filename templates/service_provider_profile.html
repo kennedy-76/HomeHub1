@@ -973,6 +973,21 @@ endblock %} {% block content %}
 </style>
 
 <div class="profile-container">
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %} 
+    {% if messages %} 
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+          <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+          <span>{{ message }}</span>
+          <button class="alert-close" onclick="this.parentElement.style.display='none'">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      {% endfor %} 
+    {% endif %} 
+  {% endwith %}
+
   <!-- Profile Header -->
   <div class="profile-header">
     <div class="header-content">
@@ -985,16 +1000,18 @@ endblock %} {% block content %}
       <div class="header-actions">
         <div class="notification-icon">
           <i class="fas fa-bell"></i>
-          <span class="notification-badge">3</span>
+          {% if unread_notifications_count > 0 %}
+          <span class="notification-badge">{{ unread_notifications_count }}</span>
+          {% endif %}
         </div>
         <div class="user-profile">
           <img
-            src="https://randomuser.me/api/portraits/men/32.jpg"
+            src="{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}"
             alt="User Avatar"
             class="user-avatar"
           />
           <div class="user-info">
-            <h4>John Doe</h4>
+            <h4>{{ current_user.name }}</h4>
             <p>Service Provider</p>
           </div>
         </div>
@@ -1009,7 +1026,7 @@ endblock %} {% block content %}
         <i class="fas fa-user"></i>
       </div>
       <div class="stat-content">
-        <h3>85%</h3>
+        <h3>{{ profile_completion_percentage }}%</h3>
         <p>Profile Completion</p>
       </div>
     </div>
@@ -1019,7 +1036,8 @@ endblock %} {% block content %}
         <i class="fas fa-money-bill-wave"></i>
       </div>
       <div class="stat-content">
-        <h3>KES 42,350</h3>
+        <h3>KES {{ (monthly_earnings or 0)|round(2) }}</h3>
+
         <p>This Month's Earnings</p>
       </div>
     </div>
@@ -1029,7 +1047,7 @@ endblock %} {% block content %}
         <i class="fas fa-tasks"></i>
       </div>
       <div class="stat-content">
-        <h3>24</h3>
+        <h3>{{ completed_jobs_count }}</h3>
         <p>Completed Jobs</p>
       </div>
     </div>
@@ -1039,7 +1057,7 @@ endblock %} {% block content %}
         <i class="fas fa-star"></i>
       </div>
       <div class="stat-content">
-        <h3>4.7/5</h3>
+        <h3>{{ (average_rating or 0)|round(1) }}/5</h3>
         <p>Average Rating</p>
       </div>
     </div>
@@ -1049,7 +1067,7 @@ endblock %} {% block content %}
   <div class="profile-card">
     <div class="profile-avatar-container">
       <img
-        src="https://randomuser.me/api/portraits/men/32.jpg"
+        src="{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}"
         alt="Profile Picture"
         class="profile-avatar"
         id="profileAvatar"
@@ -1066,29 +1084,35 @@ endblock %} {% block content %}
     </div>
 
     <div class="profile-info">
-      <h2 class="profile-name">John Doe</h2>
-      <span class="profile-service">Plumbing & Electrical</span>
+      <h2 class="profile-name">{{ current_user.name }}</h2>
+      <span class="profile-service">{{ current_user.service_type }}</span>
 
       <div class="profile-rating">
-        <i class="fas fa-star"></i>
-        <i class="fas fa-star"></i>
-        <i class="fas fa-star"></i>
-        <i class="fas fa-star"></i>
-        <i class="fas fa-star-half-alt"></i>
-        <span>(124 reviews)</span>
+        {% for i in range(1, 6) %}
+      <i class="fas fa-star{% if i > (average_rating or 0) %}-o{% endif %}"></i>
+      {% endfor %}
+
+        <span>({{ total_reviews }} reviews)</span>
       </div>
 
       <div class="profile-stats">
         <div class="profile-stat">
-          <div class="stat-value">24</div>
+          <div class="stat-value">{{ completed_jobs_count }}</div>
           <div class="stat-label">Jobs Completed</div>
         </div>
         <div class="profile-stat">
-          <div class="stat-value">95%</div>
+          <div class="stat-value">{{ response_rate }}%</div>
           <div class="stat-label">Response Rate</div>
         </div>
         <div class="profile-stat">
-          <div class="stat-value">2021</div>
+          <div class="stat-value">
+            {% if provider.created_at %}
+              {{ provider.created_at.strftime('%Y') }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+
           <div class="stat-label">Member Since</div>
         </div>
       </div>
@@ -1104,7 +1128,8 @@ endblock %} {% block content %}
       </h3>
     </div>
 
-    <form id="profileForm">
+    <form id="profileForm" method="POST" action="{{ url_for('service_provider.profile') }}">
+      {{ form.hidden_tag() }}
       <div class="form-row">
         <div class="form-group">
           <label for="name">Full Name</label>
@@ -1113,7 +1138,7 @@ endblock %} {% block content %}
             id="name"
             name="name"
             class="form-control"
-            value="John Doe"
+            value="{{ current_user.name }}"
             required
           />
         </div>
@@ -1125,7 +1150,7 @@ endblock %} {% block content %}
             id="service_type"
             name="service_type"
             class="form-control"
-            value="Plumbing & Electrical"
+            value="{{ current_user.service_type }}"
             required
           />
         </div>
@@ -1139,7 +1164,7 @@ endblock %} {% block content %}
             id="email"
             name="email"
             class="form-control"
-            value="john.doe@example.com"
+            value="{{ current_user.email }}"
             required
           />
         </div>
@@ -1151,7 +1176,7 @@ endblock %} {% block content %}
             id="phone"
             name="phone"
             class="form-control"
-            value="+254 712 345 678"
+            value="{{ current_user.phone_number or '' }}"
             required
           />
         </div>
@@ -1164,26 +1189,38 @@ endblock %} {% block content %}
           id="location"
           name="location"
           class="form-control"
-          value="Nairobi, Kenya"
+          value="{{ current_user.location or '' }}"
           required
         />
       </div>
 
       <!-- Availability Section -->
-      <div class="availability-section">
-        <div class="availability-info">
-          <div class="availability-icon">
-            <i class="fas fa-calendar-check"></i>
-          </div>
-          <div class="availability-text">
-            <h4>Availability Status</h4>
-            <p>Set your availability to receive new job requests</p>
-          </div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="available" name="available" checked />
-          <span class="slider"></span>
-        </label>
+<div class="availability-section">
+  <div class="availability-info">
+    <div class="availability-icon">
+      <i class="fas fa-calendar-check"></i>
+    </div>
+
+    <div class="availability-text">
+      <h4>Availability</h4>
+      <p>Set your availability to receive new job requests</p>
+
+      <span id="availability-status">
+        {% if current_user.available %}Available{% else %}Unavailable{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <label class="toggle-switch">
+    <input type="checkbox"
+          id="availabilityToggle"
+          onchange="toggleAvailability(this)"
+          {% if current_user.available %}checked{% endif %}>
+    <span class="slider"></span>
+  </label>
+</div>
+
+
       </div>
 
       <div class="form-group">
@@ -1193,7 +1230,7 @@ endblock %} {% block content %}
           id="working_hours"
           name="working_hours"
           class="form-control"
-          value="9:00 AM - 5:00 PM"
+          value="{{ current_user.working_hours or '' }}"
           placeholder="e.g., 9:00 AM - 5:00 PM"
         />
       </div>
@@ -1205,13 +1242,11 @@ endblock %} {% block content %}
           name="description"
           class="form-control"
           rows="4"
-        >
-Experienced plumber and electrician with over 10 years in the industry. Specializing in residential and commercial plumbing and electrical systems.</textarea
-        >
+        >{{ current_user.description or '' }}</textarea>
       </div>
 
       <div class="form-actions">
-        <a href="#" class="btn btn-outline">
+        <a href="{{ url_for('service_provider.dashboard') }}" class="btn btn-outline">
           <i class="fas fa-arrow-left"></i> Back to Dashboard
         </a>
         <button type="submit" class="btn btn-primary">
@@ -1231,10 +1266,11 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
     </div>
 
     <div class="skills-container" id="skillsContainer">
-      <div class="skill-tag"><i class="fas fa-check"></i> Plumbing</div>
-      <div class="skill-tag"><i class="fas fa-check"></i> Electrical</div>
-      <div class="skill-tag"><i class="fas fa-check"></i> HVAC</div>
-      <div class="skill-tag"><i class="fas fa-check"></i> Maintenance</div>
+      {% for skill in skills %}
+      <div class="skill-tag" data-id="{{ skill.id }}">
+        <i class="fas fa-check"></i> {{ skill.name }}
+      </div>
+      {% endfor %}
       <button class="skill-tag add-skill" id="addSkillBtn">
         <i class="fas fa-plus"></i> Add Skill
       </button>
@@ -1251,33 +1287,17 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
     </div>
 
     <div class="portfolio-grid" id="portfolioGrid">
-      <div class="portfolio-item">
+      {% for portfolio_item in portfolio_items %}
+      <div class="portfolio-item" data-id="{{ portfolio_item.id }}">
         <img
-          src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-          alt="Portfolio Item"
+          src="{{ url_for('static', filename=portfolio_item.image_path) }}"
+          alt="{{ portfolio_item.title }}"
         />
         <div class="portfolio-overlay">
-          <div class="portfolio-title">Kitchen Renovation</div>
+          <div class="portfolio-title">{{ portfolio_item.title }}</div>
         </div>
       </div>
-      <div class="portfolio-item">
-        <img
-          src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-          alt="Portfolio Item"
-        />
-        <div class="portfolio-overlay">
-          <div class="portfolio-title">Bathroom Remodel</div>
-        </div>
-      </div>
-      <div class="portfolio-item">
-        <img
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-          alt="Portfolio Item"
-        />
-        <div class="portfolio-overlay">
-          <div class="portfolio-title">Electrical Work</div>
-        </div>
-      </div>
+      {% endfor %}
       <div class="add-portfolio" id="addPortfolioBtn">
         <i class="fas fa-plus"></i>
         <span>Add Project</span>
@@ -1293,7 +1313,7 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
         Change Password
       </h3>
     </div>
-    <form id="passwordForm">
+    <form id="passwordForm" method="POST" action="{{ url_for('service_provider.change_password') }}">
       <div class="form-row">
         <div class="form-group">
           <label for="current_password">Current Password</label>
@@ -1418,7 +1438,7 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
   </div>
 </div>
 
-{% endblock %} {% block extra_js %}
+
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Notification Toast Function
@@ -1452,43 +1472,112 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
       }, 3000);
     }
 
-    // Availability Toggle
-    const availableCheckbox = document.getElementById("available");
-    const availabilitySection = document.querySelector(".availability-section");
+    window.toggleAvailability = function(checkbox) {
+  const statusText = document.getElementById("availability-status");
+  const available = checkbox.checked;
 
-    availableCheckbox.addEventListener("change", function () {
-      if (this.checked) {
-        availabilitySection.style.background =
-          "linear-gradient(135deg, rgba(6, 255, 165, 0.1), rgba(0, 180, 216, 0.1))";
-        showToast("You are now available for new job requests", "success");
-      } else {
-        availabilitySection.style.background =
-          "linear-gradient(135deg, rgba(247, 37, 133, 0.1), rgba(230, 57, 70, 0.1))";
-        showToast("You are now unavailable for new job requests", "warning");
-      }
-    });
+  checkbox.disabled = true;
 
-    // Avatar Upload Preview
+  fetch("/service_provider/sp_toggle_availability", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": "{{ csrf_token() }}"
+    },
+    body: JSON.stringify({ available: available })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      statusText.textContent = data.available ? "Available" : "Unavailable";
+
+      showToast(
+        data.available ? "You are now available" : "You are now unavailable",
+        data.available ? "success" : "warning"
+      );
+
+    } else {
+      checkbox.checked = !available;
+      showToast(data.message || "Update failed", "danger");
+    }
+
+  })
+  .catch(err => {
+    checkbox.checked = !available;
+    showToast("Network error", "danger");
+  })
+  .finally(() => {
+    checkbox.disabled = false;
+  });
+};
+
+
+    // Avatar Upload Preview and Submission
     const avatarUpload = document.getElementById("avatarUpload");
     const profileAvatar = document.getElementById("profileAvatar");
 
     avatarUpload.addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (file) {
+        // Check file size (limit to 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("File size must be less than 5MB", "danger");
+          return;
+        }
+
+        // Check file type
+        if (!file.type.match('image.*')) {
+          showToast("Please select an image file", "danger");
+          return;
+        }
+
         const reader = new FileReader();
 
         reader.onload = function (event) {
           profileAvatar.src = event.target.result;
-          showToast("Profile picture updated successfully", "success");
+          
+          // Create FormData for avatar upload
+          const formData = new FormData();
+          formData.append('avatar', file);
+          
+          // Show loading state
+          showToast("Uploading profile picture...", "info");
+          
+          // Upload avatar to server
+          fetch('{{ url_for("service_provider.profile") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': '{{ csrf_token() }}'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              showToast("Profile picture updated successfully", "success");
+              // Update user avatar in header
+              document.querySelector('.user-avatar').src = event.target.result;
+            } else {
+              showToast(data.message || "Error uploading profile picture", "danger");
+              // Revert to original avatar on error
+              profileAvatar.src = "{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}";
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            showToast("Error uploading profile picture", "danger");
+            // Revert to original avatar on error
+            profileAvatar.src = "{{ url_for('static', filename=current_user.profile_picture) if current_user.profile_picture else url_for('static', filename='images/default-avatar.png') }}";
+          });
         };
 
         reader.readAsDataURL(file);
       }
     });
 
-    // Form Submission
+    // Profile Form Submission
     const profileForm = document.getElementById("profileForm");
-    const passwordForm = document.getElementById("passwordForm");
 
     profileForm.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1500,13 +1589,56 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
         '<i class="fas fa-spinner fa-spin"></i> Saving...';
       submitButton.disabled = true;
 
-      // Simulate API call
-      setTimeout(() => {
-        submitButton.innerHTML = originalText;
-        submitButton.disabled = false;
-        showToast("Profile updated successfully!", "success");
-      }, 1500);
+      // Get form data
+      const formData = new FormData(this);
+
+      // Send form data using fetch
+      fetch(this.action, {
+        method: "POST",
+        body: formData,
+        headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+      }
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          // Reset button state
+          submitButton.innerHTML = originalText;
+          submitButton.disabled = false;
+
+          if (data.success) {
+            // Show success message
+            showToast("Profile updated successfully!", "success");
+            
+            // Update name in header if changed
+            if (formData.get('name')) {
+              document.querySelector('.user-info h4').textContent = formData.get('name');
+              document.querySelector('.profile-name').textContent = formData.get('name');
+            }
+          } else {
+            // Show error message
+            showToast(data.message || "Error updating profile", "danger");
+          }
+        })
+        .catch((error) => {
+          // Reset button state
+          submitButton.innerHTML = originalText;
+          submitButton.disabled = false;
+
+          // Show error message
+          showToast("Error updating profile. Please try again.", "danger");
+          console.error("Error:", error);
+        });
     });
+
+    // Password Form Submission
+    const passwordForm = document.getElementById("passwordForm");
 
     passwordForm.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1520,6 +1652,12 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
         return;
       }
 
+      // Validate password length
+      if (newPassword.length < 8) {
+        showToast("Password must be at least 8 characters long", "danger");
+        return;
+      }
+
       // Show loading state
       const submitButton = this.querySelector('button[type="submit"]');
       const originalText = submitButton.innerHTML;
@@ -1527,13 +1665,43 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
         '<i class="fas fa-spinner fa-spin"></i> Updating...';
       submitButton.disabled = true;
 
-      // Simulate API call
-      setTimeout(() => {
-        submitButton.innerHTML = originalText;
-        submitButton.disabled = false;
-        showToast("Password updated successfully!", "success");
-        document.getElementById("passwordForm").reset();
-      }, 1500);
+      // Get form data
+      const formData = new FormData(this);
+
+      // Send form data using fetch
+      fetch(this.action, {
+        method: "POST",
+        body: formData,
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          // Reset button state and form
+          submitButton.innerHTML = originalText;
+          submitButton.disabled = false;
+          this.reset();
+
+          if (data.success) {
+            // Show success message
+            showToast("Password updated successfully!", "success");
+          } else {
+            // Show error message
+            showToast(data.message || "Error updating password", "danger");
+          }
+        })
+        .catch((error) => {
+          // Reset button state
+          submitButton.innerHTML = originalText;
+          submitButton.disabled = false;
+
+          // Show error message
+          showToast("Error updating password. Please try again.", "danger");
+          console.error("Error:", error);
+        });
     });
 
     // Skills Management
@@ -1564,18 +1732,48 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
       const skillName = document.getElementById("skillName").value.trim();
 
       if (skillName) {
-        // Create new skill element
-        const newSkill = document.createElement("div");
-        newSkill.className = "skill-tag";
-        newSkill.innerHTML = `<i class="fas fa-check"></i> ${skillName}`;
+        // Show loading state
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        this.disabled = true;
+        
+        // Create FormData for skill submission
+        const formData = new FormData();
+        formData.append('skill_name', skillName);
+        
+        // Submit skill to server
+        fetch('{{ url_for("service_provider.add_skill") }}', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Create new skill element
+            const newSkill = document.createElement("div");
+            newSkill.className = "skill-tag";
+            newSkill.setAttribute('data-id', data.skill_id);
+            newSkill.innerHTML = `<i class="fas fa-check"></i> ${skillName}`;
 
-        // Insert before the add button
-        skillsContainer.insertBefore(newSkill, addSkillBtn);
+            // Insert before the add button
+            skillsContainer.insertBefore(newSkill, addSkillBtn);
 
-        // Reset form and close modal
-        closeSkillModalFunc();
+            // Reset form and close modal
+            closeSkillModalFunc();
 
-        showToast(`Skill "${skillName}" added successfully`, "success");
+            showToast(`Skill "${skillName}" added successfully`, "success");
+          } else {
+            showToast(data.message || "Error adding skill", "danger");
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showToast("Error adding skill. Please try again.", "danger");
+        })
+        .finally(() => {
+          // Reset button state
+          this.innerHTML = 'Add Skill';
+          this.disabled = false;
+        });
       } else {
         showToast("Please enter a skill name", "warning");
       }
@@ -1607,37 +1805,74 @@ Experienced plumber and electrician with over 10 years in the industry. Speciali
     // Save portfolio item
     savePortfolioBtn.addEventListener("click", function () {
       const title = document.getElementById("portfolioTitle").value.trim();
+      const description = document.getElementById("portfolioDescription").value.trim();
       const imageFile = document.getElementById("portfolioImage").files[0];
 
       if (title && imageFile) {
-        // Create new portfolio item
-        const newPortfolioItem = document.createElement("div");
-        newPortfolioItem.className = "portfolio-item";
+        // Show loading state
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        this.disabled = true;
+        
+        // Create FormData for portfolio submission
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('description', description);
+        formData.append('image', imageFile);
+        
+        // Submit portfolio item to server
+        fetch('{{ url_for("service_provider.add_portfolio_item") }}', {
+          method: 'POST',
+          headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Create new portfolio item
+            const newPortfolioItem = document.createElement("div");
+            newPortfolioItem.className = "portfolio-item";
+            newPortfolioItem.setAttribute('data-id', data.portfolio_id);
 
-        // Create image element
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(imageFile);
-        img.alt = title;
+            // Create image element
+            const img = document.createElement("img");
+            img.src = data.image_url;
+            img.alt = title;
 
-        // Create overlay
-        const overlay = document.createElement("div");
-        overlay.className = "portfolio-overlay";
+            // Create overlay
+            const overlay = document.createElement("div");
+            overlay.className = "portfolio-overlay";
 
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "portfolio-title";
-        titleDiv.textContent = title;
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "portfolio-title";
+            titleDiv.textContent = title;
 
-        overlay.appendChild(titleDiv);
-        newPortfolioItem.appendChild(img);
-        newPortfolioItem.appendChild(overlay);
+            overlay.appendChild(titleDiv);
+            newPortfolioItem.appendChild(img);
+            newPortfolioItem.appendChild(overlay);
 
-        // Insert before the add button
-        portfolioGrid.insertBefore(newPortfolioItem, addPortfolioBtn);
+            // Insert before the add button
+            portfolioGrid.insertBefore(newPortfolioItem, addPortfolioBtn);
 
-        // Reset form and close modal
-        closePortfolioModalFunc();
+            // Reset form and close modal
+            closePortfolioModalFunc();
 
-        showToast(`Portfolio item "${title}" added successfully`, "success");
+            showToast(`Portfolio item "${title}" added successfully`, "success");
+          } else {
+            showToast(data.message || "Error adding portfolio item", "danger");
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showToast("Error adding portfolio item. Please try again.", "danger");
+        })
+        .finally(() => {
+          // Reset button state
+          this.innerHTML = 'Add Project';
+          this.disabled = false;
+        });
       } else {
         showToast("Please enter a title and select an image", "warning");
       }

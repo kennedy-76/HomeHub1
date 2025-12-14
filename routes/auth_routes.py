@@ -17,7 +17,6 @@ import os
 import re
 import logging
 from datetime import datetime
-from flask import Blueprint, session, jsonify
 from datetime import timedelta
 
 # =========================
@@ -27,6 +26,8 @@ from flask import (
     Blueprint, jsonify, render_template, redirect,
     request, url_for, flash, current_app as app
 )
+from flask import session
+
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_wtf import FlaskForm
 from wtforms import (

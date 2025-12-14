@@ -76,24 +76,77 @@
     overflow: hidden;
   }
 
-  .gallery-main {
-    position: relative;
-    height: 450px;
-    border-radius: var(--border-radius);
-    overflow: hidden;
+  .gallery-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1rem;
+    height: 500px;
     margin-bottom: 1rem;
-    cursor: pointer;
   }
 
-  .gallery-main img {
+  .gallery-main {
+    grid-row: span 2;
+    position: relative;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .gallery-main:hover {
+    transform: scale(1.01);
+  }
+
+  .gallery-secondary {
+    position: relative;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .gallery-secondary:hover {
+    transform: scale(1.02);
+  }
+
+  .gallery-item img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: var(--transition);
   }
 
-  .gallery-main:hover img {
-    transform: scale(1.02);
+  .gallery-item:hover img {
+    transform: scale(1.05);
+  }
+
+  .gallery-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+
+  .gallery-item:hover .gallery-overlay {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .gallery-overlay i {
+    color: white;
+    font-size: 2rem;
+    opacity: 0;
+    transition: var(--transition);
+  }
+
+  .gallery-item:hover .gallery-overlay i {
+    opacity: 1;
   }
 
   .gallery-nav {
@@ -173,37 +226,133 @@
   }
 
   .property-description {
-    line-height: 1.6;
-    color: #555;
+    line-height: 1.8;
+    color: #444;
     margin-bottom: 2rem;
     font-size: 1.1rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(58, 12, 163, 0.05));
+    border-radius: var(--border-radius);
+    border-left: 4px solid var(--primary);
+    white-space: pre-wrap;
+  }
+
+  .description-label {
+    font-weight: 600;
+    color: var(--primary-dark);
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .amenities-section {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
   }
 
   .amenities-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-top: 1.5rem;
   }
 
   .amenity-item {
     display: flex;
     align-items: center;
     padding: 0.75rem;
-    background: var(--light);
+    background: white;
     border-radius: 8px;
     transition: var(--transition);
+    border: 1px solid #e9ecef;
   }
 
   .amenity-item:hover {
     background: #e9ecef;
     transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   }
 
   .amenity-item i {
     color: var(--primary);
     margin-right: 0.75rem;
     font-size: 1.2rem;
+  }
+
+  .utilities-section {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
+  }
+
+  .utilities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .utility-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 8px;
+    transition: var(--transition);
+    border: 1px solid #e9ecef;
+  }
+
+  .utility-item:hover {
+    background: #e9ecef;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .utility-item i {
+    color: var(--primary);
+    margin-right: 0.75rem;
+    font-size: 1.2rem;
+  }
+
+  .location-section {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
+  }
+
+  .location-content {
+    margin-top: 1.5rem;
+  }
+
+  .location-info {
+    background: linear-gradient(
+      135deg,
+      rgba(67, 97, 238, 0.1),
+      rgba(58, 12, 163, 0.1)
+    );
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid var(--primary);
+  }
+
+  .location-info h3 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+  }
+
+  .location-info p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #555;
   }
 
   .property-sidebar-content {
@@ -350,7 +499,6 @@
     border-radius: var(--border-radius);
     overflow: hidden;
     box-shadow: var(--shadow);
-    margin-top: 1rem;
   }
 
   .property-map iframe {
@@ -376,30 +524,6 @@
   .unavailable {
     background: rgba(247, 37, 133, 0.2);
     color: var(--accent);
-  }
-
-  .location-info {
-    background: linear-gradient(
-      135deg,
-      rgba(67, 97, 238, 0.1),
-      rgba(58, 12, 163, 0.1)
-    );
-    border-radius: var(--border-radius);
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-    border-left: 4px solid var(--primary);
-  }
-
-  .location-info h3 {
-    color: var(--primary-dark);
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
-  }
-
-  .location-info p {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    color: #555;
   }
 
   .additional-info {
@@ -457,16 +581,38 @@
     margin: 0;
   }
 
-  .utility-item, .rule-item {
+  .house-rules-section {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
+  }
+
+  .house-rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .rule-item {
     display: flex;
     align-items: center;
     padding: 0.75rem;
-    background: var(--light);
+    background: white;
     border-radius: 8px;
-    margin-bottom: 0.75rem;
+    transition: var(--transition);
+    border: 1px solid #e9ecef;
   }
 
-  .utility-item i, .rule-item i {
+  .rule-item:hover {
+    background: #e9ecef;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .rule-item i {
     color: var(--primary);
     margin-right: 0.75rem;
     font-size: 1.2rem;
@@ -502,6 +648,19 @@
     color: white;
     font-size: 2rem;
     cursor: pointer;
+    background: rgba(0, 0, 0, 0.5);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+
+  .gallery-close:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: scale(1.1);
   }
 
   .gallery-prev, .gallery-next {
@@ -518,6 +677,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: var(--transition);
+  }
+
+  .gallery-prev:hover, .gallery-next:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: translateY(-50%) scale(1.1);
   }
 
   .gallery-prev {
@@ -579,9 +744,197 @@
     color: white;
   }
 
+  /* Tour Modal Styles */
+  .tour-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .tour-modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    width: 90%;
+    max-width: 600px;
+    box-shadow: var(--shadow);
+    position: relative;
+    animation: modalopen 0.4s;
+  }
+
+  @keyframes modalopen {
+    from {opacity: 0; transform: translateY(-20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  .tour-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--light);
+    padding-bottom: 1rem;
+  }
+
+  .tour-modal-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin: 0;
+  }
+
+  .tour-modal-close {
+    color: var(--dark);
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: var(--transition);
+  }
+
+  .tour-modal-close:hover {
+    color: var(--primary);
+  }
+
+  .tour-modal-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .tour-modal-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .tour-modal-section-title i {
+    color: var(--primary);
+    margin-right: 0.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--dark);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+  }
+
+  .form-control:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+  }
+
+  .form-control-textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .time-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .time-option {
+    position: relative;
+  }
+
+  .time-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .time-option label {
+    display: block;
+    padding: 0.75rem;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .time-option input[type="radio"]:checked + label {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .property-info {
+    background-color: var(--light);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .property-info-item {
+    display: flex;
+    margin-bottom: 0.5rem;
+  }
+
+  .property-info-label {
+    font-weight: 600;
+    width: 120px;
+    color: var(--dark);
+  }
+
+  .property-info-value {
+    color: var(--primary-dark);
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+  }
+
+  .btn-cancel {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .btn-cancel:hover {
+    background-color: #5a6268;
+  }
+
   @media (max-width: 992px) {
     .property-content {
       grid-template-columns: 1fr;
+    }
+    
+    .gallery-container {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      height: 400px;
+    }
+    
+    .gallery-main {
+      grid-row: span 1;
     }
   }
 
@@ -590,7 +943,7 @@
       padding: 1rem;
     }
 
-    .gallery-main {
+    .gallery-container {
       height: 300px;
     }
 
@@ -598,8 +951,25 @@
       grid-template-columns: 1fr;
     }
 
+    .utilities-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .house-rules-grid {
+      grid-template-columns: 1fr;
+    }
+
     .info-grid {
       grid-template-columns: 1fr;
+    }
+
+    .time-options {
+      grid-template-columns: 1fr;
+    }
+
+    .tour-modal-content {
+      width: 95%;
+      padding: 1.5rem;
     }
   }
 </style>
@@ -617,7 +987,7 @@
     <div class="property-meta">
       <div class="meta-item">
         <i class="fas fa-map-marker-alt"></i>
-        <span>{{ property.estate_area }}, {{ property.county }}</span>
+        <span>{{ property.address_line1 }}, {{ property.city }}</span>
       </div>
       <div class="meta-item">
         <i class="fas fa-bed"></i>
@@ -638,38 +1008,52 @@
     </div>
   </div>
 
-<!-- Main Featured Image -->
-<div class="gallery-main" id="galleryMain">
-  {% if image_list %}
-    <img src="{{ url_for('uploaded_file', filename=image_list[0]) }}"
-         alt="{{ property.title }}"
-         id="mainImage"
-         data-index="0"
-         class="main-featured-image">
-  {% else %}
-    <img src="{{ url_for('static', filename='images/property-placeholder.jpg') }}"
-         alt="{{ property.title }}"
-         id="mainImage"
-         data-index="0"
-         class="main-featured-image">
-  {% endif %}
-</div>
-
-<!-- Thumbnail Gallery -->
-{% if image_list %}
-<div class="gallery-nav" id="galleryNav">
-  {% for image in image_list %}
-    <div class="gallery-thumb {% if loop.first %}active{% endif %}"
-         data-index="{{ loop.index0 }}"
-         onclick="changeImage('{{ url_for('uploaded_file', filename=image) }}', {{ loop.index0 }})">
-      <img src="{{ url_for('uploaded_file', filename=image) }}" alt="{{ property.title }}">
+  <!-- Property Gallery -->
+  <div class="property-gallery">
+    <div class="gallery-container">
+      <!-- Main Image (First Image - Larger) -->
+      <div class="gallery-main gallery-item" data-index="0" onclick="openFullscreen(0)">
+        {% if property.image_urls %}
+          {% set image_list = property.image_urls.split(',') %}
+          <img src="{{ url_for('static', filename=image_list[0]) }}"
+               alt="{{ property.title }}">
+        {% else %}
+          <img src="{{ url_for('static', filename='images/property-placeholder.jpg') }}"
+               alt="{{ property.title }}">
+        {% endif %}
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      
+      <!-- Secondary Images (Smaller) -->
+      {% if property.image_urls %}
+        {% set image_list = property.image_urls.split(',') %}
+        {% for image in image_list[1:4] %}
+          <div class="gallery-secondary gallery-item" data-index="{{ loop.index }}" onclick="openFullscreen({{ loop.index }})">
+            <img src="{{ url_for('static', filename=image) }}" alt="{{ property.title }}">
+            <div class="gallery-overlay">
+              <i class="fas fa-search-plus"></i>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
     </div>
-  {% endfor %}
-</div>
-{% endif %}
 
-
-
+    <!-- Thumbnail Gallery for All Images -->
+    {% if property.image_urls %}
+      {% set image_list = property.image_urls.split(',') %}
+      <div class="gallery-nav" id="galleryNav">
+        {% for image in image_list %}
+          <div class="gallery-thumb {% if loop.first %}active{% endif %}"
+               data-index="{{ loop.index0 }}"
+               onclick="changeMainImage('{{ url_for('static', filename=image) }}', {{ loop.index0 }})">
+            <img src="{{ url_for('static', filename=image) }}" alt="{{ property.title }}">
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
 
   <!-- Property Content -->
   <div class="property-content">
@@ -678,66 +1062,86 @@
       <h2 class="section-title">
         <i class="fas fa-info-circle"></i> Property Description
       </h2>
-      <p class="property-description">{{ property.description }}</p>
-
-      <h2 class="section-title"><i class="fas fa-star"></i> Amenities</h2>
-      <div class="amenities-grid">
-        {% if property.amenities %}
-          {% set amenities_list = property.amenities.split(',') %}
-          {% for amenity in amenities_list %}
-          <div class="amenity-item">
-            <i class="fas fa-check-circle"></i>
-            <span>{{ amenity.strip() }}</span>
-          </div>
-          {% endfor %}
-        {% else %}
-          <div class="amenity-item">
-            <i class="fas fa-check-circle"></i>
-            <span>Basic Amenities</span>
-          </div>
-        {% endif %}
+      <div class="property-description">
+        <span class="description-label">About this property:</span>
+        {{ property.description | safe if property.description else 'No description available for this property.' }}
       </div>
 
-      <h2 class="section-title">
-        <i class="fas fa-bolt"></i> Utilities Included
-      </h2>
-      <div class="amenities-grid">
-        {% if property.utilities_included %}
-          {% set utilities_list = property.utilities_included.split(',') %}
-          {% for utility in utilities_list %}
-          <div class="utility-item">
-            <i class="fas fa-check-circle"></i>
-            <span>{{ utility.strip() }}</span>
-          </div>
-          {% endfor %}
-        {% else %}
-          <div class="utility-item">
-            <i class="fas fa-times-circle"></i>
-            <span>No utilities included</span>
-          </div>
-        {% endif %}
+      <!-- AMENITIES SECTION -->
+      <div class="amenities-section">
+        <h2 class="section-title">
+          <i class="fas fa-star"></i> Amenities
+        </h2>
+        <div class="amenities-grid">
+          {% if property.amenities %}
+            {% set amenities_list = property.amenities.split(',') %}
+            {% for amenity in amenities_list %}
+            <div class="amenity-item">
+              <i class="fas fa-check-circle"></i>
+              <span>{{ amenity.strip() }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="amenity-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Basic Amenities</span>
+            </div>
+          {% endif %}
+        </div>
       </div>
 
-      <h2 class="section-title">
-        <i class="fas fa-map-marked-alt"></i> Location
-      </h2>
-      <div class="location-info">
-        <h3>{{ property.address }}, {{ property.estate_area }}, {{ property.county }}</h3>
-        <p>
-          This property is located in a vibrant neighborhood with easy access
-          to shopping centers, restaurants, schools, and public
-          transportation. The area is well-connected and offers a convenient
-          lifestyle for residents.
-        </p>
+      <!-- UTILITIES INCLUDED SECTION -->
+      <div class="utilities-section">
+        <h2 class="section-title">
+          <i class="fas fa-bolt"></i> Utilities Included
+        </h2>
+        <div class="utilities-grid">
+          {% if property.utilities %}
+            {% set utilities_list = property.utilities.split(',') %}
+            {% for utility in utilities_list %}
+            <div class="utility-item">
+              <i class="fas fa-check-circle"></i>
+              <span>{{ utility.strip() }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="utility-item">
+              <i class="fas fa-times-circle"></i>
+              <span>No utilities included</span>
+            </div>
+          {% endif %}
+        </div>
       </div>
 
-      <div class="property-map">
-        <iframe
-          src="https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9yTPTt-hqYOEXA_3vC1i1S_-A&q={{ property.estate_area }},{{ property.county }}&zoom=15&maptype=roadmap"
-          allowfullscreen=""
-          loading="lazy"
-        >
-        </iframe>
+      <!-- LOCATION SECTION -->
+      <div class="location-section">
+        <h2 class="section-title">
+          <i class="fas fa-map-marked-alt"></i> Location
+        </h2>
+        <div class="location-content">
+          <div class="location-info">
+            <h3>{{ property.address_line2 }}, {{ property.address_line1 }}, {{ property.city }}</h3>
+            <p>
+              {% if property.location_description %}
+                {{ property.location_description }}
+              {% else %}
+                This property is located in a vibrant neighborhood with easy access
+                to shopping centers, restaurants, schools, and public
+                transportation. The area is well-connected and offers a convenient
+                lifestyle for residents.
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="property-map">
+            <iframe
+              src="https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9yTPTt-hqYOEXA_3vC1i1S_-A&q={{ property.estate_area }},{{ property.county }}&zoom=15&maptype=roadmap"
+              allowfullscreen=""
+              loading="lazy"
+            >
+            </iframe>
+          </div>
+        </div>
       </div>
 
       <div class="additional-info">
@@ -749,15 +1153,15 @@
           </div>
           <div class="info-item">
             <h4>Furnishing</h4>
-            <p>{{ property.furnishing or 'Unfurnished' }}</p>
+            <p>{{ property.furnished_status or 'Unfurnished' }}</p>
           </div>
           <div class="info-item">
             <h4>Pets Policy</h4>
-            <p>{{ property.pets_policy or 'Not Allowed' }}</p>
+            <p>{{ property.pets_allowed or 'Not Allowed' }}</p>
           </div>
           <div class="info-item">
             <h4>Payment Frequency</h4>
-            <p>{{ property.payment_frequency or 'Monthly' }}</p>
+            <p>{{ property.lease_term or 'Monthly' }}</p>
           </div>
           <div class="info-item">
             <h4>Security Deposit</h4>
@@ -770,22 +1174,37 @@
         </div>
       </div>
 
-      <h2 class="section-title">
-        <i class="fas fa-clipboard-list"></i> House Rules
-      </h2>
-      <div class="amenities-grid">
-        {% if property.smoking_policy %}
-        <div class="rule-item">
-          <i class="fas fa-smoking-ban"></i>
-          <span>Smoking: {{ property.smoking_policy }}</span>
+      <!-- HOUSE RULES SECTION -->
+      <div class="house-rules-section">
+        <h2 class="section-title">
+          <i class="fas fa-clipboard-list"></i> House Rules
+        </h2>
+        <div class="house-rules-grid">
+          {% if property.smoking_policy %}
+          <div class="rule-item">
+            <i class="fas fa-smoking-ban"></i>
+            <span>Smoking: {{ property.smoking_policy }}</span>
+          </div>
+          {% endif %}
+          {% if property.pets_allowed %}
+          <div class="rule-item">
+            <i class="fas fa-paw"></i>
+            <span>Pets: {{ property.pets_allowed }}</span>
+          </div>
+          {% endif %}
+          {% if property.guest_policy %}
+          <div class="rule-item">
+            <i class="fas fa-user-friends"></i>
+            <span>Guests: {{ property.guest_policy }}</span>
+          </div>
+          {% endif %}
+          {% if property.quiet_hours %}
+          <div class="rule-item">
+            <i class="fas fa-volume-mute"></i>
+            <span>Quiet Hours: {{ property.quiet_hours }}</span>
+          </div>
+          {% endif %}
         </div>
-        {% endif %}
-        {% if property.pets_policy %}
-        <div class="rule-item">
-          <i class="fas fa-paw"></i>
-          <span>Pets: {{ property.pets_policy }}</span>
-        </div>
-        {% endif %}
       </div>
     </div>
 
@@ -803,7 +1222,7 @@
             <a href="{{ url_for('tenant.bookings', house_id=property.id) }}" class="btn btn-primary">
               Request to Book
             </a>
-            <a href="#" class="btn btn-outline" onclick="scheduleTour()">Schedule Tour</a>
+            <a href="#" class="btn btn-outline" onclick="openTourModal()">Schedule Tour</a>
             {% else %}
             <button class="btn btn-outline" disabled>
               Property Occupied
@@ -816,7 +1235,7 @@
           <a href="{{ url_for('auth.signup') }}" class="btn btn-primary">
             Sign Up to Book
           </a>
-          <a href="#" class="btn btn-outline" onclick="scheduleTour()">Schedule Tour</a>
+          <a href="#" class="btn btn-outline" onclick="openTourModal()">Schedule Tour</a>
           {% endif %}
         </div>
       </div>
@@ -854,14 +1273,16 @@
         <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
         <div class="property-actions">
           <a href="#" class="btn btn-outline" id="savePropertyBtn">
-            <i class="fas fa-heart me-2"></i> Save Property
+            <i class="far fa-heart me-2"></i> Save Property
           </a>
+
           <a href="#" class="btn btn-outline" id="sharePropertyBtn">
             <i class="fas fa-share-alt me-2"></i> Share Property
           </a>
-          <a href="#" class="btn btn-outline">
+          <a href="{{ url_for('main.mortgage_calculator') }}" class="btn btn-outline">
             <i class="fas fa-calculator me-2"></i> Mortgage Calculator
           </a>
+
         </div>
       </div>
     </div>
@@ -876,14 +1297,208 @@
   <img src="" alt="Property Image" class="fullscreen-image" id="fullscreenImage">
 </div>
 
-{% endblock %} 
-{% block extra_js %}
+<!-- Tour Schedule Modal -->
+<div id="tourModal" class="tour-modal">
+  <div class="tour-modal-content">
+    <div class="tour-modal-header">
+      <h2 class="tour-modal-title">Schedule a Property Tour</h2>
+      <button type="button" class="tour-modal-close" onclick="closeTourModal()">&times;</button>
+    </div>
+    
+    <!-- Property Information -->
+    <div class="tour-modal-section">
+      <h3 class="tour-modal-section-title">
+        <i class="fas fa-home"></i> Property Information
+      </h3>
+      <div class="property-info">
+        <div class="property-info-item">
+          <span class="property-info-label">Property ID:</span>
+          <span class="property-info-value">{{ property.id }}</span>
+        </div>
+        <div class="property-info-item">
+          <span class="property-info-label">Property:</span>
+          <span class="property-info-value">{{ property.title }}</span>
+        </div>
+        <div class="property-info-item">
+          <span class="property-info-label">Address:</span>
+          <span class="property-info-value">{{ property.address_line1 }}, {{ property.city }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Visitor Information -->
+    <div class="tour-modal-section">
+      <h3 class="tour-modal-section-title">
+        <i class="fas fa-user"></i> Visitor Information
+      </h3>
+      <div class="form-group">
+        <label for="visitorName">Full Name</label>
+        <input type="text" id="visitorName" class="form-control" placeholder="Enter your full name" required>
+      </div>
+      <div class="form-group">
+        <label for="visitorPhone">Phone Number</label>
+        <input type="tel" id="visitorPhone" class="form-control" placeholder="Enter your phone number" required>
+      </div>
+      <div class="form-group">
+        <label for="visitorEmail">Email</label>
+        <input type="email" id="visitorEmail" class="form-control" placeholder="Enter your email address" required>
+      </div>
+    </div>
+    
+    <!-- Preferred Viewing Details -->
+    <div class="tour-modal-section">
+      <h3 class="tour-modal-section-title">
+        <i class="fas fa-calendar-alt"></i> Preferred Viewing Details
+      </h3>
+      <div class="form-group">
+        <label for="preferredDate">Preferred Date</label>
+        <input type="date" id="preferredDate" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Preferred Time</label>
+        <div class="time-options">
+          <div class="time-option">
+            <input type="radio" id="morning" name="preferredTime" value="morning">
+            <label for="morning">Morning</label>
+          </div>
+          <div class="time-option">
+            <input type="radio" id="afternoon" name="preferredTime" value="afternoon">
+            <label for="afternoon">Afternoon</label>
+          </div>
+          <div class="time-option">
+            <input type="radio" id="evening" name="preferredTime" value="evening">
+            <label for="evening">Evening</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Optional Information -->
+    <div class="tour-modal-section">
+      <h3 class="tour-modal-section-title">
+        <i class="fas fa-comment"></i> Optional Information
+      </h3>
+      <div class="form-group">
+        <label for="visitorMessage">Message (Optional)</label>
+        <textarea id="visitorMessage" class="form-control form-control-textarea" placeholder="Any questions or special requests?"></textarea>
+      </div>
+    </div>
+    
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-cancel" onclick="closeTourModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="submitTourRequest()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
 <script>
+  // Define functions in global scope
+  window.openTourModal = function() {
+    document.getElementById('tourModal').style.display = 'block';
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('preferredDate').setAttribute('min', today);
+  };
+
+  window.closeTourModal = function() {
+    document.getElementById('tourModal').style.display = 'none';
+  };
+
+  window.submitTourRequest = function() {
+    // Get form values
+    const visitorName = document.getElementById('visitorName').value;
+    const visitorPhone = document.getElementById('visitorPhone').value;
+    const visitorEmail = document.getElementById('visitorEmail').value;
+    const preferredDate = document.getElementById('preferredDate').value;
+    
+    // Get selected time option
+    let preferredTime = '';
+    const timeOptions = document.getElementsByName('preferredTime');
+    for (const option of timeOptions) {
+      if (option.checked) {
+        preferredTime = option.value;
+        break;
+      }
+    }
+    
+    const visitorMessage = document.getElementById('visitorMessage').value;
+    
+    // Validate required fields
+    if (!visitorName || !visitorPhone || !visitorEmail || !preferredDate) {
+      showToast("Please fill in all required fields", "error");
+      return;
+    }
+    
+    // Prepare data for API call
+    const tourData = {
+      property_id: '{{ property.id }}',
+      property_title: '{{ property.title }}',
+      visitor_name: visitorName,
+      visitor_phone: visitorPhone,
+      visitor_email: visitorEmail,
+      preferred_date: preferredDate,
+      preferred_time: preferredTime,
+      message: visitorMessage
+    };
+    
+    // Make API call to submit tour request
+    fetch('/tour-request', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': "{{ csrf_token() }}"
+      },
+      body: JSON.stringify(tourData)
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showToast("Tour request submitted successfully", "success");
+        closeTourModal();
+        // Reset form
+        document.getElementById('visitorName').value = '';
+        document.getElementById('visitorPhone').value = '';
+        document.getElementById('visitorEmail').value = '';
+        document.getElementById('preferredDate').value = '';
+        document.getElementById('visitorMessage').value = '';
+        // Reset radio buttons
+        timeOptions.forEach(option => option.checked = false);
+      } else {
+        showToast(data.message || "Error scheduling tour", "error");
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showToast("Error scheduling tour", "error");
+    });
+  };
+
+  window.showToast = function(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 300);
+    }, 3000);
+  };
+
   document.addEventListener("DOMContentLoaded", function () {
     // Gallery functionality
     const galleryThumbs = document.querySelectorAll(".gallery-thumb");
-    const mainImage = document.getElementById("mainImage");
-    const galleryMain = document.getElementById("galleryMain");
+    const galleryItems = document.querySelectorAll(".gallery-item");
     const galleryFullscreen = document.getElementById("galleryFullscreen");
     const fullscreenImage = document.getElementById("fullscreenImage");
     const galleryClose = document.getElementById("galleryClose");
@@ -894,47 +1509,50 @@
     let images = [];
 
     // Collect all images
-    galleryThumbs.forEach((thumb, index) => {
-      const imgSrc = thumb.querySelector('img').src;
-      images.push(imgSrc);
-    });
-
-    // If no property images, add placeholder
-    if (images.length === 0) {
-      images.push(mainImage.src);
-    }
+    {% if property.image_urls %}
+      {% set image_list = property.image_urls.split(',') %}
+      {% for image in image_list %}
+        images.push("{{ url_for('static', filename=image) }}");
+      {% endfor %}
+    {% else %}
+      images.push("{{ url_for('static', filename='images/property-placeholder.jpg') }}");
+    {% endif %}
 
     // Change main image function
-    function changeImage(src, index) {
+    window.changeMainImage = function(src, index) {
+      // Update main image
+      const mainImage = document.querySelector('.gallery-main img');
       mainImage.src = src;
-      mainImage.setAttribute('data-index', index);
-      currentImageIndex = index;
+      mainImage.parentElement.setAttribute('data-index', index);
       
       // Update active thumbnail
       galleryThumbs.forEach(thumb => thumb.classList.remove('active'));
       if (galleryThumbs[index]) {
         galleryThumbs[index].classList.add('active');
       }
-    }
+    };
 
-    // Fullscreen gallery
-    galleryMain.addEventListener('click', function() {
+    // Open fullscreen function
+    window.openFullscreen = function(index) {
       if (images.length > 0) {
-        fullscreenImage.src = mainImage.src;
-        currentImageIndex = parseInt(mainImage.getAttribute('data-index')) || 0;
+        currentImageIndex = index;
+        fullscreenImage.src = images[currentImageIndex];
         galleryFullscreen.classList.add('active');
       }
-    });
+    };
 
+    // Close fullscreen
     galleryClose.addEventListener('click', function() {
       galleryFullscreen.classList.remove('active');
     });
 
+    // Previous image in fullscreen
     galleryPrev.addEventListener('click', function() {
       currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
       fullscreenImage.src = images[currentImageIndex];
     });
 
+    // Next image in fullscreen
     galleryNext.addEventListener('click', function() {
       currentImageIndex = (currentImageIndex + 1) % images.length;
       fullscreenImage.src = images[currentImageIndex];
@@ -953,25 +1571,59 @@
       }
     });
 
+    // Click outside image to close fullscreen
+    galleryFullscreen.addEventListener('click', function(e) {
+      if (e.target === galleryFullscreen) {
+        galleryFullscreen.classList.remove('active');
+      }
+    });
+
     // Save property functionality
     const savePropertyBtn = document.getElementById("savePropertyBtn");
     if (savePropertyBtn) {
       savePropertyBtn.addEventListener("click", function (e) {
         e.preventDefault();
-
-        // Toggle saved state
-        const icon = this.querySelector("i");
-        if (icon.classList.contains("fas")) {
-          icon.classList.remove("fas");
-          icon.classList.add("far");
-          this.innerHTML = '<i class="far fa-heart me-2"></i> Save Property';
-          showToast("Property removed from saved list", "info");
-        } else {
-          icon.classList.remove("far");
-          icon.classList.add("fas");
-          this.innerHTML = '<i class="fas fa-heart me-2"></i> Saved Property';
-          showToast("Property saved to your list", "success");
-        }
+        
+        // Check if user is logged in
+        {% if current_user.is_authenticated %}
+          // Make API call to save property
+          fetch(`/api/properties/{{ property.id }}/save`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': "{{ csrf_token() }}"
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              // Toggle saved state
+              const icon = this.querySelector("i");
+              if (icon.classList.contains("fas")) {
+                icon.classList.remove("fas");
+                icon.classList.add("far");
+                this.innerHTML = '<i class="far fa-heart me-2"></i> Save Property';
+                showToast("Property removed from saved list", "info");
+              } else {
+                icon.classList.remove("far");
+                icon.classList.add("fas");
+                this.innerHTML = '<i class="fas fa-heart me-2"></i> Saved Property';
+                showToast("Property saved to your list", "success");
+              }
+            } else {
+              showToast(data.message || "Error saving property", "error");
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            showToast("Error saving property", "error");
+          });
+        {% else %}
+          showToast("Please log in to save properties", "info");
+          setTimeout(() => {
+            window.location.href = "{{ url_for('auth.login') }}";
+          }, 1500);
+        {% endif %}
       });
     }
 
@@ -1004,39 +1656,12 @@
       });
     }
 
-    // Schedule tour function
-    function scheduleTour() {
-      showToast("Tour scheduling feature coming soon!", "info");
-    }
-
     // Contact WhatsApp function
-    function contactWhatsApp() {
+    window.contactWhatsApp = function() {
       const phone = "{{ property.owner.phone_number or '+254712345678' }}";
       const message = `Hi, I'm interested in your property: {{ property.title }}`;
       window.open(`https://wa.me/${phone.replace(/[^\d+]/g, '')}?text=${encodeURIComponent(message)}`, '_blank');
-    }
-
-    // Toast notification function
-    function showToast(message, type = 'info') {
-      const toast = document.createElement('div');
-      toast.className = `toast toast-${type}`;
-      toast.textContent = message;
-      
-      document.body.appendChild(toast);
-      
-      // Animate in
-      setTimeout(() => {
-        toast.classList.add('show');
-      }, 100);
-      
-      // Remove after 3 seconds
-      setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => {
-          document.body.removeChild(toast);
-        }, 300);
-      }, 3000);
-    }
+    };
   });
 </script>
 {% endblock %}
